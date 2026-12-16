@@ -105,9 +105,9 @@ Verify in this order:
 6. The repository control helper is off, the control-status sensor reports
    `Monitoring only — commands blocked`, and no valve target has changed.
 7. The baseline lighting, seed-rack, Hive restart, and Ring automations exist
-   once. Heating - Room Target Manager and Heating - Heat On Demand Manager are
-   enabled and are not duplicated. Delete the unavailable leftovers of the older
-   Heating Boiler Demand Policy and Heating Zone TRV Manager in the UI.
+   once. Heating - Room Target Manager is enabled and is not duplicated. Delete
+   the unavailable leftovers of the older Heating Boiler Demand Policy, Heating
+   Zone TRV Manager and Heating - Heat On Demand Manager in the UI.
 8. Logs contain no missing-entity errors for the mapped Chris bedroom, master
    bedroom, utility room, outside temperature, or Hive entities.
 
