@@ -164,6 +164,16 @@ template:
           {% set valid = temps | select('number') | list %}
           {{ (valid | sum / valid | count) | round(1) if valid | count > 0 else none }}
 
+      - name: Heating Living Room Current Temperature
+        unique_id: heating_living_room_current_temperature
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state_class: measurement
+        availability: >
+          {{ is_number(state_attr('climate.hive_control', 'current_temperature')) }}
+        state: >
+          {{ state_attr('climate.hive_control', 'current_temperature') | float }}
+
       - name: Heating Utility Room Current Temperature
         unique_id: heating_utility_room_current_temperature
         unit_of_measurement: "°C"

@@ -63,7 +63,8 @@ sensitive and unreliable copy of `.storage`.
 The four dashboards registered on the Raspberry Pi were exported through Home
 Assistant's read-only dashboard editor and converted to normal YAML files:
 
-- `dashboards/overview.yaml` — Home, shown in the sidebar.
+- `dashboards/overview.yaml` — Home, shown in the sidebar. It shows the average
+  for each floor, and each room's temperature with +/− buttons for its day target.
 - `dashboards/devices.yaml` — Devices, shown in the sidebar.
 - `dashboards/energy.yaml` — Energy, shown in the sidebar.
 - `dashboards/map.yaml` — Map, hidden from the sidebar.
