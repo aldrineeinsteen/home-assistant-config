@@ -20,20 +20,23 @@ views:
                 name: Mode Reason
               - entity: sensor.heating_repository_control_status
                 name: Control Status
-              - entity: binary_sensor.heating_boiler_demand
-                name: Boiler Demand
+              - entity: sensor.heating_heat_on_demand_status
+                name: Heat On Demand
+              - entity: binary_sensor.heating_boiler_calling
+                name: Boiler Called
               - entity: sensor.heating_active_zones
-                name: Active Zones
-              - entity: sensor.heating_requested_target
-                name: Requested Target
-              - entity: sensor.heating_boiler_lockout_reason
-                name: Boiler Lockout Reason
+                name: Rooms Asking For Heat
+              - entity: input_text.heating_last_demand_source
+                name: Last Room To Ask
+              - entity: input_datetime.heating_last_demand_started
+                name: Last Call Started
       - type: grid
         cards:
           - type: heading
             heading: Conditions
           - type: entities
             show_header_toggle: false
+            state_color: true
             entities:
               - entity: sensor.outside_temperature
                 name: Outside Temperature
@@ -44,7 +47,7 @@ views:
               - entity: binary_sensor.outside_warm_enough_for_heating_off
                 name: Outside Warm Enough
               - entity: timer.heating_boost
-                name: Boost Timer
+                name: Whole-Home Boost
       - type: grid
         cards:
           - type: heading
@@ -61,6 +64,77 @@ views:
                 name: Hot Water Bridge
               - entity: binary_sensor.living_room_hive_control_hotwater_state
                 name: Boiler Hot-Water Output
+      - type: grid
+        cards:
+          - type: heading
+            heading: Hours Of Heat — Last 24 Hours
+            icon: mdi:fire-clock
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.heating_actual_on_time_last_24_hours
+                name: Boiler Called
+              - entity: sensor.heating_living_room_on_time_last_24_hours
+                name: Living Room
+              - entity: sensor.heating_dining_room_on_time_last_24_hours
+                name: Dining Room
+              - entity: sensor.heating_kitchen_on_time_last_24_hours
+                name: Kitchen
+              - entity: sensor.heating_utility_room_on_time_last_24_hours
+                name: Utility Room
+              - entity: sensor.heating_master_bedroom_on_time_last_24_hours
+                name: Master Bedroom
+              - entity: sensor.heating_chris_room_on_time_last_24_hours
+                name: Chris Room
+              - entity: sensor.heating_keona_room_on_time_last_24_hours
+                name: Keona Room
+      - type: grid
+        cards:
+          - type: heading
+            heading: Room Targets Now
+            icon: mdi:thermostat
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.heating_living_room_effective_target
+                name: Living Room
+              - entity: sensor.heating_dining_room_effective_target
+                name: Dining Room
+              - entity: sensor.heating_kitchen_effective_target
+                name: Kitchen
+              - entity: sensor.heating_utility_room_effective_target
+                name: Utility Room
+              - entity: sensor.heating_master_bedroom_effective_target
+                name: Master Bedroom
+              - entity: sensor.heating_chris_room_effective_target
+                name: Chris Room
+              - entity: sensor.heating_keona_room_effective_target
+                name: Keona Room
+      - type: grid
+        cards:
+          - type: heading
+            heading: Next Morning Warm-Up Starts
+            icon: mdi:weather-sunset-up
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.heating_living_room_warm_up_start
+                name: Living Room
+              - entity: sensor.heating_dining_room_warm_up_start
+                name: Dining Room
+              - entity: sensor.heating_kitchen_warm_up_start
+                name: Kitchen
+              - entity: sensor.heating_utility_room_warm_up_start
+                name: Utility Room
+              - entity: sensor.heating_master_bedroom_warm_up_start
+                name: Master Bedroom
+              - entity: sensor.heating_chris_room_warm_up_start
+                name: Chris Room
+              - entity: sensor.heating_keona_room_warm_up_start
+                name: Keona Room
   - title: Actions
     path: actions
     icon: mdi:gesture-tap-button
@@ -80,31 +154,321 @@ views:
               - entity: input_select.heating_manual_mode
                 name: Manual Mode
               - entity: schedule.heating_weekly_mode
-                name: Weekly Schedule
+                name: Night Schedule
+              - entity: sensor.heating_heat_on_demand_status
+                name: Heat On Demand
               - entity: script.heating_start_boost
-                name: Start Boost
+                name: Start Whole-Home Boost
               - entity: script.heating_cancel_boost
-                name: Cancel Boost
+                name: Cancel Whole-Home Boost
               - entity: script.heating_clear_manual_mode
                 name: Return To Auto
       - type: grid
         cards:
           - type: heading
-            heading: Overrides
+            heading: Boost A Room
+            icon: mdi:fire
           - type: entities
+            title: Living Room
             show_header_toggle: false
-            state_color: true
             entities:
-              - entity: input_boolean.heating_ground_floor_warm_weather_override
-                name: Ground Floor Override
-              - entity: input_boolean.heating_first_floor_warm_weather_override
-                name: First Floor Override
-              - entity: input_boolean.heating_dining_room_warm_weather_override
-                name: Dining Room Override
-              - entity: input_boolean.heating_chris_room_warm_weather_override
-                name: Chris Room Override
-              - entity: input_boolean.heating_keona_room_warm_weather_override
-                name: Keona Room Override
+              - entity: timer.heating_boost_living_room
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: living_room
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: living_room
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: living_room
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: living_room
+          - type: entities
+            title: Dining Room
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_dining_room
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: dining_room
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: dining_room
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: dining_room
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: dining_room
+          - type: entities
+            title: Kitchen
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_kitchen
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: kitchen
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: kitchen
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: kitchen
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: kitchen
+          - type: entities
+            title: Utility Room
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_utility_room
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: utility_room
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: utility_room
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: utility_room
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: utility_room
+          - type: entities
+            title: Master Bedroom
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_master_bedroom
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: master_bedroom
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: master_bedroom
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: master_bedroom
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: master_bedroom
+          - type: entities
+            title: Chris Room
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_chris_room
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: chris_room
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: chris_room
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: chris_room
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: chris_room
+          - type: entities
+            title: Keona Room
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_keona_room
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: keona_room
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: keona_room
+                        minutes: 60
+                  - entity: script.heating_boost_room
+                    name: 120 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: keona_room
+                        minutes: 120
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: keona_room
       - type: grid
         cards:
           - type: heading
@@ -121,101 +485,6 @@ views:
                 name: Boost 120 Minutes
               - entity: script.hot_water_cancel_boost
                 name: Cancel Boost
-  - title: Diagnostics
-    path: diagnostics
-    icon: mdi:stethoscope
-    type: sections
-    max_columns: 3
-    sections:
-      - type: grid
-        cards:
-          - type: heading
-            heading: Policy
-          - type: entities
-            show_header_toggle: false
-            entities:
-              - entity: input_boolean.heating_policy_control_enabled
-                name: Repository Control Enabled
-              - entity: input_select.heating_manual_mode
-                name: Manual Mode
-              - entity: schedule.heating_weekly_mode
-                name: Weekly Schedule
-              - entity: input_number.heating_outside_cutoff
-                name: Outside Cutoff
-              - entity: input_number.heating_outside_resume_cutoff
-                name: Outside Resume Cutoff
-              - entity: input_number.heating_freezing_cutoff
-                name: Freezing Cutoff
-      - type: grid
-        cards:
-          - type: heading
-            heading: Boiler Timing
-          - type: entities
-            show_header_toggle: false
-            entities:
-              - entity: input_number.heating_boiler_call_temperature
-                name: Boiler Call Temperature
-              - entity: input_number.heating_minimum_boiler_on_minutes
-                name: Minimum On Time
-              - entity: input_number.heating_minimum_boiler_off_minutes
-                name: Minimum Off Time
-              - entity: input_number.heating_hive_acknowledgement_tolerance
-                name: Hive Acknowledgement Tolerance
-      - type: grid
-        cards:
-          - type: heading
-            heading: History
-            icon: mdi:chart-line
-          - type: history-graph
-            title: Whole Home — 24 hours
-            hours_to_show: 24
-            entities:
-              - entity: sensor.ground_floor_avg_temperature
-                name: Ground Floor Mean
-              - entity: sensor.first_floor_avg_temperature
-                name: First Floor Mean
-              - entity: sensor.second_floor_avg_temperature
-                name: Second Floor Mean
-              - entity: sensor.heating_utility_room_current_temperature
-                name: Utility Room TRV
-              - entity: sensor.heating_dining_room_current_temperature
-                name: Dining Room TRV
-              - entity: sensor.heating_master_bedroom_1_current_temperature
-                name: Master Bedroom 1 TRV
-              - entity: sensor.heating_master_bedroom_2_current_temperature
-                name: Master Bedroom 2 TRV
-              - entity: sensor.heating_master_bedroom_3_current_temperature
-                name: Master Bedroom 3 TRV
-              - entity: sensor.heating_chris_room_current_temperature
-                name: Chris Room TRV
-              - entity: sensor.heating_keona_room_current_temperature
-                name: Keona Room Mean
-              - entity: sensor.heating_keona_bedroom_1_current_temperature
-                name: Keona Bedroom 1 TRV
-              - entity: sensor.heating_keona_bedroom_2_current_temperature
-                name: Keona Bedroom 2 TRV
-      - type: grid
-        cards:
-          - type: heading
-            heading: Runtime
-            icon: mdi:fire-clock
-          - type: vertical-stack
-            cards:
-              - type: history-graph
-                title: Actual Heating — 24 hours
-                hours_to_show: 24
-                entities:
-                  - entity: climate.hive_control
-                    name: Heating Bridge
-              - type: entities
-                show_header_toggle: false
-                entities:
-                  - entity: sensor.heating_actual_on_time_last_24_hours
-                    name: Heating On Time
-                  - entity: input_text.heating_last_demand_source
-                    name: Last Demand Source
-                  - entity: input_datetime.heating_last_demand_started
-                    name: Demand Started
   - title: Ground Floor
     path: ground-floor
     icon: mdi:floor-plan
@@ -225,17 +494,19 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Ground Floor
+            heading: Living Room
           - type: entities
             show_header_toggle: false
             state_color: true
             entities:
-              - entity: sensor.ground_floor_avg_temperature
+              - entity: climate.hive_control
                 name: Current
-              - entity: sensor.heating_ground_floor_effective_target
+              - entity: sensor.heating_living_room_effective_target
                 name: Effective Target
-              - entity: binary_sensor.heating_ground_floor_demand
-                name: Demand
+              - entity: binary_sensor.heating_living_room_demand
+                name: Asking For Heat
+              - entity: sensor.heating_living_room_on_time_last_24_hours
+                name: Hours Last 24h
       - type: grid
         cards:
           - type: heading
@@ -249,7 +520,41 @@ views:
               - entity: sensor.heating_dining_room_effective_target
                 name: Effective Target
               - entity: binary_sensor.heating_dining_room_demand
-                name: Demand
+                name: Asking For Heat
+              - entity: sensor.heating_dining_room_on_time_last_24_hours
+                name: Hours Last 24h
+      - type: grid
+        cards:
+          - type: heading
+            heading: Kitchen
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.heating_kitchen_current_temperature
+                name: Current
+              - entity: sensor.heating_kitchen_effective_target
+                name: Effective Target
+              - entity: binary_sensor.heating_kitchen_demand
+                name: Asking For Heat
+              - entity: sensor.heating_kitchen_on_time_last_24_hours
+                name: Hours Last 24h
+      - type: grid
+        cards:
+          - type: heading
+            heading: Utility Room
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: sensor.heating_utility_room_current_temperature
+                name: Current
+              - entity: sensor.heating_utility_room_effective_target
+                name: Effective Target
+              - entity: binary_sensor.heating_utility_room_demand
+                name: Asking For Heat
+              - entity: sensor.heating_utility_room_on_time_last_24_hours
+                name: Hours Last 24h
       - type: grid
         cards:
           - type: history-graph
@@ -257,11 +562,13 @@ views:
             hours_to_show: 24
             entities:
               - entity: sensor.ground_floor_avg_temperature
-                name: Mean temperature
-              - entity: sensor.heating_utility_room_current_temperature
-                name: Utility Room TRV
+                name: Ground Floor Mean
               - entity: sensor.heating_dining_room_current_temperature
-                name: Dining Room TRV
+                name: Dining Room
+              - entity: sensor.heating_kitchen_current_temperature
+                name: Kitchen
+              - entity: sensor.heating_utility_room_current_temperature
+                name: Utility Room
   - title: First Floor
     path: first-floor
     icon: mdi:home-floor-1
@@ -271,30 +578,19 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: First Floor
+            heading: Master Bedroom
           - type: entities
             show_header_toggle: false
             state_color: true
             entities:
               - entity: sensor.first_floor_avg_temperature
                 name: Current
-              - entity: sensor.heating_first_floor_effective_target
+              - entity: sensor.heating_master_bedroom_effective_target
                 name: Effective Target
-              - entity: binary_sensor.heating_first_floor_demand
-                name: Demand
-      - type: grid
-        cards:
-          - type: entities
-            title: Master Bedroom TRVs
-            show_header_toggle: false
-            state_color: true
-            entities:
-              - entity: sensor.heating_master_bedroom_1_current_temperature
-                name: Master Bedroom 1
-              - entity: sensor.heating_master_bedroom_2_current_temperature
-                name: Master Bedroom 2
-              - entity: sensor.heating_master_bedroom_3_current_temperature
-                name: Master Bedroom 3
+              - entity: binary_sensor.heating_master_bedroom_demand
+                name: Asking For Heat
+              - entity: sensor.heating_master_bedroom_on_time_last_24_hours
+                name: Hours Last 24h
       - type: grid
         cards:
           - type: history-graph
@@ -302,13 +598,13 @@ views:
             hours_to_show: 24
             entities:
               - entity: sensor.first_floor_avg_temperature
-                name: Mean temperature
+                name: First Floor Mean
               - entity: sensor.heating_master_bedroom_1_current_temperature
-                name: Master Bedroom 1 TRV
+                name: Master Bedroom 1
               - entity: sensor.heating_master_bedroom_2_current_temperature
-                name: Master Bedroom 2 TRV
+                name: Master Bedroom 2
               - entity: sensor.heating_master_bedroom_3_current_temperature
-                name: Master Bedroom 3 TRV
+                name: Master Bedroom 3
   - title: Second Floor
     path: second-floor
     icon: mdi:home-floor-2
@@ -328,7 +624,9 @@ views:
               - entity: sensor.heating_chris_room_effective_target
                 name: Effective Target
               - entity: binary_sensor.heating_chris_room_demand
-                name: Demand
+                name: Asking For Heat
+              - entity: sensor.heating_chris_room_on_time_last_24_hours
+                name: Hours Last 24h
       - type: grid
         cards:
           - type: heading
@@ -342,7 +640,9 @@ views:
               - entity: sensor.heating_keona_room_effective_target
                 name: Effective Target
               - entity: binary_sensor.heating_keona_room_demand
-                name: Demand
+                name: Asking For Heat
+              - entity: sensor.heating_keona_room_on_time_last_24_hours
+                name: Hours Last 24h
       - type: grid
         cards:
           - type: history-graph
@@ -350,15 +650,13 @@ views:
             hours_to_show: 24
             entities:
               - entity: sensor.second_floor_avg_temperature
-                name: Mean temperature
+                name: Second Floor Mean
               - entity: sensor.heating_chris_room_current_temperature
-                name: Chris Room TRV
-              - entity: sensor.heating_keona_room_current_temperature
-                name: Keona Room Mean
+                name: Chris Room
               - entity: sensor.heating_keona_bedroom_1_current_temperature
-                name: Keona Bedroom 1 TRV
+                name: Keona Bedroom 1
               - entity: sensor.heating_keona_bedroom_2_current_temperature
-                name: Keona Bedroom 2 TRV
+                name: Keona Bedroom 2
   - title: Diagnostics
     path: diagnostics
     icon: mdi:stethoscope
@@ -368,51 +666,90 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Policy
+            heading: Limits
           - type: entities
             show_header_toggle: false
+            state_color: true
             entities:
-              - entity: input_boolean.heating_policy_control_enabled
-                name: Repository Control Enabled
-              - entity: input_select.heating_manual_mode
-                name: Manual Mode
-              - entity: schedule.heating_weekly_mode
-                name: Weekly Schedule
+              - entity: input_number.heating_max_target
+                name: Maximum Room Target
+              - entity: input_number.heating_override_minutes
+                name: Time Allowed Above Maximum
+              - entity: input_number.heating_boost_target
+                name: Boost Target
+              - entity: input_number.heating_boost_duration_minutes
+                name: Whole-Home Boost Duration
+              - entity: input_number.heating_away_setback_target
+                name: Away Target
+              - entity: input_number.heating_frost_target
+                name: Holiday And Off Target
+      - type: grid
+        cards:
+          - type: heading
+            heading: Morning Warm-Up
+            icon: mdi:weather-sunset-up
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: input_number.heating_warm_up_minutes_per_degree
+                name: Minutes Per Degree
+              - entity: input_number.heating_warm_up_max_minutes
+                name: Longest Warm-Up
+              - entity: input_number.heating_weekend_lie_in_minutes
+                name: Weekend Lie-In
+      - type: grid
+        cards:
+          - type: heading
+            heading: Weather And Alerts
+          - type: entities
+            show_header_toggle: false
+            state_color: true
+            entities:
               - entity: input_number.heating_outside_cutoff
                 name: Outside Cutoff
               - entity: input_number.heating_outside_resume_cutoff
                 name: Outside Resume Cutoff
               - entity: input_number.heating_freezing_cutoff
                 name: Freezing Cutoff
+              - entity: input_number.heating_daily_hours_alert
+                name: Daily Hours Alert
+              - entity: input_number.heating_warm_room_alert
+                name: Warm Room Alert
       - type: grid
         cards:
           - type: heading
-            heading: Boiler Timing
-          - type: entities
-            show_header_toggle: false
+            heading: History
+            icon: mdi:chart-line
+          - type: history-graph
+            title: Boiler And Rooms Asking — 24 hours
+            hours_to_show: 24
             entities:
-              - entity: input_number.heating_boiler_call_temperature
-                name: Boiler Call Temperature
-              - entity: input_number.heating_minimum_boiler_on_minutes
-                name: Minimum On Time
-              - entity: input_number.heating_minimum_boiler_off_minutes
-                name: Minimum Off Time
-              - entity: input_number.heating_hive_acknowledgement_tolerance
-                name: Hive Acknowledgement Tolerance
-      - type: grid
-        cards:
-          - type: heading
-            heading: Zone Overrides
-          - type: entities
-            show_header_toggle: false
+              - entity: binary_sensor.heating_boiler_calling
+                name: Boiler Called
+              - entity: binary_sensor.heating_living_room_demand
+                name: Living Room
+              - entity: binary_sensor.heating_dining_room_demand
+                name: Dining Room
+              - entity: binary_sensor.heating_kitchen_demand
+                name: Kitchen
+              - entity: binary_sensor.heating_utility_room_demand
+                name: Utility Room
+              - entity: binary_sensor.heating_master_bedroom_demand
+                name: Master Bedroom
+              - entity: binary_sensor.heating_chris_room_demand
+                name: Chris Room
+              - entity: binary_sensor.heating_keona_room_demand
+                name: Keona Room
+          - type: history-graph
+            title: Whole Home — 24 hours
+            hours_to_show: 24
             entities:
-              - entity: input_boolean.heating_ground_floor_warm_weather_override
-                name: Ground Floor Override
-              - entity: input_boolean.heating_first_floor_warm_weather_override
-                name: First Floor Override
-              - entity: input_boolean.heating_dining_room_warm_weather_override
-                name: Dining Room Override
-              - entity: input_boolean.heating_chris_room_warm_weather_override
-                name: Chris Room Override
-              - entity: input_boolean.heating_keona_room_warm_weather_override
-                name: Keona Room Override
+              - entity: sensor.ground_floor_avg_temperature
+                name: Ground Floor Mean
+              - entity: sensor.first_floor_avg_temperature
+                name: First Floor Mean
+              - entity: sensor.second_floor_avg_temperature
+                name: Second Floor Mean
+              - entity: sensor.outside_temperature
+                name: Outside

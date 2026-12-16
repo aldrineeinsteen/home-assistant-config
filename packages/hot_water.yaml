@@ -6,37 +6,37 @@ schedule:
     name: Hot Water Weekly Schedule
     icon: mdi:calendar-clock
     monday:
-      - from: "05:45:00"
+      - from: "04:30:00"
         to: "07:30:00"
       - from: "17:30:00"
         to: "18:15:00"
     tuesday:
-      - from: "05:45:00"
+      - from: "04:30:00"
         to: "07:30:00"
       - from: "17:30:00"
         to: "18:15:00"
     wednesday:
-      - from: "05:45:00"
+      - from: "04:30:00"
         to: "07:30:00"
       - from: "17:30:00"
         to: "18:15:00"
     thursday:
-      - from: "05:45:00"
+      - from: "04:30:00"
         to: "07:30:00"
       - from: "17:30:00"
         to: "18:15:00"
     friday:
-      - from: "05:45:00"
+      - from: "04:30:00"
         to: "07:30:00"
       - from: "17:30:00"
         to: "18:15:00"
     saturday:
-      - from: "07:00:00"
+      - from: "04:30:00"
         to: "10:00:00"
       - from: "17:30:00"
         to: "18:15:00"
     sunday:
-      - from: "07:00:00"
+      - from: "04:30:00"
         to: "10:00:00"
       - from: "17:30:00"
         to: "18:15:00"

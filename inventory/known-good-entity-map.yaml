@@ -1,6 +1,6 @@
 schema_version: 1
 inventory_name: known-good-entity-map
-last_reviewed: "2026-09-11"
+last_reviewed: "2026-12-16"
 source: version-controlled Home Assistant repo
 
 notes:
@@ -37,14 +37,19 @@ critical_dashboards:
         - sensor.heating_effective_mode_reason
       control_status:
         - sensor.heating_repository_control_status
-      boiler_demand:
-        - binary_sensor.heating_boiler_demand
+      morning_warm_up:
+        - input_datetime.heating_wake_chris_room
+        - input_datetime.heating_wake_master_bedroom
+        - input_datetime.heating_wake_keona_room
+      boiler_calling:
+        - binary_sensor.heating_boiler_calling
+      heat_on_demand:
+        - sensor.heating_heat_on_demand_status
+        - switch.living_room_hive_control_heat_on_demand  # state = boosting now
       active_zones:
         - sensor.heating_active_zones
-      requested_target:
-        - sensor.heating_requested_target
-      lockout_reason:
-        - sensor.heating_boiler_lockout_reason
+      heating_hours:
+        - sensor.heating_actual_on_time_last_24_hours
       outside_temperature:
         - sensor.outside_temperature
       anyone_home:
@@ -57,6 +62,19 @@ critical_dashboards:
         - climate.hive_control
       hot_water_bridge:
         - water_heater.living_room_hive_control
+
+      # Local HomeKit valve -> Hive cloud valve, verified live on 2026-12-16.
+      room_valves:
+        - climate.hive_control  # Living Room: climate.living_room_hive_control
+        - climate.dinning_room_1  # Dining Room: climate.dining_room_dinning_room_1
+        - climate.radiator_valve_1_4  # Kitchen: climate.kitchen_kitchen_1
+        - climate.radiator_valve_1_5  # Utility Room: climate.utility_room_utility_room_1
+        - climate.master_bedroom_1  # Master Bedroom: climate.master_bedroom_master_bedroom_1
+        - climate.radiator_valve_1_2  # Master Bedroom: climate.master_bedroom_master_bedroom_2
+        - climate.radiator_valve_1_master_bedroom_3  # Master Bedroom: climate.master_bedroom_master_bedroom_3
+        - climate.chris_bedroom_1  # Chris Room: climate.chris_s_room_chris_bedroom_1
+        - climate.radiator_valve_1  # Keona Room: climate.keona_s_room_keona_bedroom_1
+        - climate.radiator_valve_1_3  # Keona Room: climate.keona_s_room_keona_bedroom_2
 
   local_services:
     dashboard_file: dashboards/local_services.yaml
