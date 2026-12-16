@@ -45,7 +45,7 @@ views:
               - entity: binary_sensor.heating_occupancy_stable
                 name: Occupancy Stable
               - entity: binary_sensor.outside_warm_enough_for_heating_off
-                name: Outside Warm Enough
+                name: Mild Outside
               - entity: timer.heating_boost
                 name: Whole-Home Boost
       - type: grid
@@ -707,11 +707,9 @@ views:
             state_color: true
             entities:
               - entity: input_number.heating_outside_cutoff
-                name: Outside Cutoff
+                name: Mild From
               - entity: input_number.heating_outside_resume_cutoff
-                name: Outside Resume Cutoff
-              - entity: input_number.heating_freezing_cutoff
-                name: Freezing Cutoff
+                name: Mild Until
               - entity: input_number.heating_daily_hours_alert
                 name: Daily Hours Alert
               - entity: input_number.heating_warm_room_alert

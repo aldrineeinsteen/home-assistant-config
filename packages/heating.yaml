@@ -192,15 +192,6 @@ input_number:
     unit_of_measurement: "°C"
     icon: mdi:thermometer-chevron-down
 
-  heating_freezing_cutoff:
-    name: Heating Freezing Cutoff
-    initial: 6
-    min: 2
-    max: 7
-    step: 0.5
-    unit_of_measurement: "°C"
-    icon: mdi:snowflake-alert
-
   heating_boost_target:
     name: Heating Boost Target
     initial: 22
@@ -295,11 +286,6 @@ input_boolean:
   heating_policy_control_enabled:
     name: Heating Repository Control Enabled
     icon: mdi:shield-check-outline
-
-  # Written by the Heat On Demand Manager. Do not toggle it by hand.
-  heating_heat_on_demand_paused:
-    name: Heating Heat On Demand Paused
-    icon: mdi:pause-circle-outline
 
 input_text:
   heating_last_demand_source:
@@ -594,6 +580,8 @@ template:
             Holiday
           {% elif not is_state('binary_sensor.heating_occupancy_stable', 'on') %}
             Away
+          {% elif is_state('binary_sensor.outside_warm_enough_for_heating_off', 'on') %}
+            Mild
           {% elif is_state('schedule.heating_weekly_mode', 'on')
             and schedule_mode == 'sleep' and started == 0 %}
             Sleep
@@ -622,6 +610,8 @@ template:
             Holiday selected; rooms held at the frost target
           {% elif not is_state('binary_sensor.heating_occupancy_stable', 'on') %}
             Stable presence is away
+          {% elif is_state('sensor.heating_effective_mode', 'Mild') %}
+            Mild outside; rooms held at their lower night targets
           {% elif is_state('sensor.heating_effective_mode', 'Sleep') %}
             Night targets until each room's morning warm-up
           {% elif is_state('sensor.heating_effective_mode', 'Morning') %}
@@ -649,7 +639,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_living_room'))
             and is_number(states('input_number.heating_night_target_living_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -669,6 +661,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_living_room_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -696,7 +690,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_dining_room'))
             and is_number(states('input_number.heating_night_target_dining_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -716,6 +712,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_dining_room_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -743,7 +741,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_kitchen'))
             and is_number(states('input_number.heating_night_target_kitchen'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -763,6 +763,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_kitchen_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -790,7 +792,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_utility_room'))
             and is_number(states('input_number.heating_night_target_utility_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -810,6 +814,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_utility_room_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -837,7 +843,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_master_bedroom'))
             and is_number(states('input_number.heating_night_target_master_bedroom'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -857,6 +865,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_master_bedroom_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -888,7 +898,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_chris_room'))
             and is_number(states('input_number.heating_night_target_chris_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -908,6 +920,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_chris_room_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -935,7 +949,9 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in [
+                'Home', 'Morning', 'Sleep', 'Mild', 'Away', 'Holiday', 'Boost', 'Off'
+              ]
             and is_number(states('input_number.heating_target_keona_room'))
             and is_number(states('input_number.heating_night_target_keona_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -955,6 +971,8 @@ template:
           {% elif mode in ['Home', 'Morning', 'Sleep'] %}
             {% set wanted = day
               if is_state('binary_sensor.heating_keona_room_daytime', 'on') else night %}
+          {% elif mode == 'Mild' %}
+            {% set wanted = [night, day] | min %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -1363,8 +1381,6 @@ template:
           {% set switch = 'switch.living_room_hive_control_heat_on_demand' %}
           {% if states(switch) in ['unavailable', 'unknown'] %}
             Hive unavailable
-          {% elif is_state('input_boolean.heating_heat_on_demand_paused', 'on') %}
-            Paused for warm weather
           {% elif is_state(switch, 'on') %}
             Heating for a room now
           {% else %}
@@ -2060,7 +2076,9 @@ script:
 
   heating_cancel_room_boost:
     alias: Heating - Cancel Room Boost
-    description: End a room's boost. The target manager then restores its target.
+    description: >
+      End a room's boost and confirm that Hive really stopped it. The target
+      manager then restores the room's target.
     icon: mdi:fire-off
     mode: parallel
     max: 10
@@ -2089,17 +2107,65 @@ script:
               | default([], true)
               | select('is_state_attr', 'preset_mode', 'boost') | list
             }}
+      # Hive can fail to cancel a valve boost, and that error would stop this
+      # script. Each valve is therefore cancelled in a separate script run.
+      - repeat:
+          for_each: "{{ boosted }}"
+          sequence:
+            - action: script.turn_on
+              target:
+                entity_id: script.heating_end_hive_boost
+              data:
+                variables:
+                  valve: "{{ repeat.item }}"
+      - wait_template: >
+          {{
+            boosted | reject('is_state_attr', 'preset_mode', 'none')
+            | list | count == 0
+          }}
+        timeout: "00:02:30"
+        continue_on_timeout: true
       - if:
           - condition: template
-            value_template: "{{ boosted | count > 0 }}"
+            value_template: "{{ wait.completed }}"
         then:
-          - action: hive.boost_heating_off
+          - action: timer.cancel
             target:
-              entity_id: "{{ boosted }}"
-            continue_on_error: true
-      - action: timer.cancel
+              entity_id: "{{ 'timer.heating_boost_' ~ room }}"
+          - action: persistent_notification.dismiss
+            data:
+              notification_id: "{{ 'heating_cancel_failed_' ~ room }}"
+        else:
+          # The room timer keeps running, so the room still returns to its target.
+          - action: persistent_notification.create
+            data:
+              notification_id: "{{ 'heating_cancel_failed_' ~ room }}"
+              title: Boost could not be cancelled
+              message: >
+                Hive has not confirmed that the {{ room | replace('_', ' ') | title }}
+                boost stopped. Cancel it in the Hive app, or leave it to end by
+                itself.
+
+  heating_end_hive_boost:
+    alias: Heating - End Hive Boost
+    description: Internal. Ask Hive to end the boost on one valve.
+    icon: mdi:fire-off
+    mode: parallel
+    max: 10
+    fields:
+      valve:
+        name: Hive valve
+        required: true
+        selector:
+          entity:
+            domain: climate
+    sequence:
+      - condition: state
+        entity_id: input_boolean.heating_policy_control_enabled
+        state: "on"
+      - action: hive.boost_heating_off
         target:
-          entity_id: "{{ 'timer.heating_boost_' ~ room }}"
+          entity_id: "{{ valve }}"
 
   heating_start_boost:
     alias: Heating - Start Whole-Home Boost
@@ -2278,109 +2344,6 @@ automation:
             - action: script.heating_apply_room_target
               data:
                 room: "{{ repeat.item }}"
-
-  # Hive's Heat on Demand switch is write-only in practice: its state shows
-  # whether a boost is running now, not whether the feature is enabled. So this
-  # remembers what it last sent in input_boolean.heating_heat_on_demand_paused.
-  #
-  # Only confirmed warm weather pauses the feature. Freezing weather, a boost or
-  # an unknown outside temperature always allows it.
-  - alias: Heating - Heat On Demand Manager
-    id: heating_heat_on_demand_manager
-    mode: queued
-    max: 10
-    trigger:
-      - platform: state
-        id: changed
-        entity_id:
-          - binary_sensor.outside_warm_enough_for_heating_off
-          - timer.heating_boost
-          - timer.heating_boost_living_room
-          - timer.heating_boost_dining_room
-          - timer.heating_boost_kitchen
-          - timer.heating_boost_utility_room
-          - timer.heating_boost_master_bedroom
-          - timer.heating_boost_chris_room
-          - timer.heating_boost_keona_room
-      - platform: numeric_state
-        id: assert_on
-        entity_id: sensor.outside_temperature
-        below: input_number.heating_freezing_cutoff
-      - platform: state
-        id: assert_on
-        entity_id: input_boolean.heating_policy_control_enabled
-        from: "off"
-        to: "on"
-      - platform: state
-        id: released
-        entity_id: input_boolean.heating_policy_control_enabled
-        from: "on"
-        to: "off"
-      # Catches a change missed while Hive or Home Assistant was unavailable.
-      - platform: time_pattern
-        id: recheck
-        minutes: "/10"
-    action:
-      - variables:
-          switch_entity: switch.living_room_hive_control_heat_on_demand
-          controlled: >
-            {{ is_state('input_boolean.heating_policy_control_enabled', 'on') }}
-          paused: >
-            {{ is_state('input_boolean.heating_heat_on_demand_paused', 'on') }}
-          reachable: >
-            {{ states(switch_entity) not in ['unavailable', 'unknown'] }}
-          outside: "{{ states('sensor.outside_temperature') }}"
-          freezing: >
-            {{
-              is_number(outside)
-              and outside | float
-                <= states('input_number.heating_freezing_cutoff') | float(6)
-            }}
-          boosting: >
-            {{
-              [
-                'timer.heating_boost',
-                'timer.heating_boost_living_room',
-                'timer.heating_boost_dining_room',
-                'timer.heating_boost_kitchen',
-                'timer.heating_boost_utility_room',
-                'timer.heating_boost_master_bedroom',
-                'timer.heating_boost_chris_room',
-                'timer.heating_boost_keona_room'
-              ] | select('is_state', 'active') | list | count > 0
-            }}
-          warm: >
-            {{
-              is_state('binary_sensor.outside_warm_enough_for_heating_off', 'on')
-            }}
-          pause: "{{ controlled and warm and not freezing and not boosting }}"
-      - choose:
-          - conditions:
-              - condition: template
-                value_template: "{{ reachable and pause and not paused }}"
-            sequence:
-              - action: switch.turn_off
-                target:
-                  entity_id: "{{ switch_entity }}"
-              - action: input_boolean.turn_on
-                target:
-                  entity_id: input_boolean.heating_heat_on_demand_paused
-          # Undoing a pause is allowed after control is disabled, so the feature
-          # is never left off by accident.
-          - conditions:
-              - condition: template
-                value_template: >
-                  {{
-                    reachable and not pause
-                    and (paused or (controlled and trigger.id == 'assert_on'))
-                  }}
-            sequence:
-              - action: switch.turn_on
-                target:
-                  entity_id: "{{ switch_entity }}"
-              - action: input_boolean.turn_off
-                target:
-                  entity_id: input_boolean.heating_heat_on_demand_paused
 
   - alias: Heating - Record Demand Source
     id: heating_record_demand_source
