@@ -20,8 +20,25 @@ critical_dashboards:
         - weather.forecast_home
       main_heating:
         - climate.hive_control
-      first_floor_average:
+      floor_averages:
+        - sensor.ground_floor_avg_temperature
         - sensor.first_floor_avg_temperature
+        - sensor.second_floor_avg_temperature
+      room_temperatures:  # the Master Bedroom uses the first floor average
+        - sensor.heating_living_room_current_temperature
+        - sensor.heating_dining_room_current_temperature
+        - sensor.heating_kitchen_current_temperature
+        - sensor.heating_utility_room_current_temperature
+        - sensor.heating_chris_room_current_temperature
+        - sensor.heating_keona_room_current_temperature
+      room_day_targets:
+        - input_number.heating_target_living_room
+        - input_number.heating_target_dining_room
+        - input_number.heating_target_kitchen
+        - input_number.heating_target_utility_room
+        - input_number.heating_target_master_bedroom
+        - input_number.heating_target_chris_room
+        - input_number.heating_target_keona_room
       front_door_camera:
         - camera.front_door_live_view
       garden_camera:
