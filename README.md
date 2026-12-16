@@ -147,7 +147,7 @@ the camera's network connection is poor.
 policy. It uses the existing `water_heater.living_room_hive_control` entity and creates no
 new input helpers or timers.
 
-The weekly schedule is on from 05:45 to 07:30 on weekdays, 07:00 to 10:00 at
+The weekly schedule is on from 04:30 to 07:30 on weekdays, 04:30 to 10:00 at
 weekends, and 17:30 to 18:15 every day. At every other time Home Assistant
 turns the water heater off. The schedule is also applied on Home Assistant
 startup, so a restart cannot leave hot water permanently on.
