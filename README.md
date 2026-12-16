@@ -215,9 +215,10 @@ priority is:
 2. An active whole-home `Boost`: 22°C.
 3. Manual `Holiday`: every room is held at the 10°C frost target.
 4. Automatic `Away` when stable household presence is off: 16°C.
-5. `Sleep` from 22:00: each room's night target.
-6. `Morning`, while some rooms have started their warm-up and others have not.
-7. Automatic `Home` at all other times: each room's day target.
+5. `Mild`, when it is mild outside: each room's night target, all day.
+6. `Sleep` from 22:00: each room's night target.
+7. `Morning`, while some rooms have started their warm-up and others have not.
+8. Automatic `Home` at all other times: each room's day target.
 
 | Room | Day | Night | Ready by | Valves |
 | --- | --- | --- | --- | --- |
@@ -268,16 +269,20 @@ In the nine days to 16 December 2026 the boiler was called for 123 hours, and fo
 117 of those the Dining Room (then set to 25°C) was the only room asking. Room
 targets are therefore the main cost control.
 
-`automation.heating_heat_on_demand_manager` pauses Heat on Demand only while
-`binary_sensor.outside_warm_enough_for_heating_off` is on (13°C and above, until
-it falls to 11°C). Freezing weather (6°C), any boost, and an unknown outside
-temperature always allow it. Disabling repository control also releases a pause.
+Home Assistant cannot switch Heat on Demand on or off. Hive's cloud rejects the
+command (`HiveApiError`, tested on 16 December 2026, see
+[Pyhass/Hive-Custom-Component#204](https://github.com/Pyhass/Hive-Custom-Component/issues/204)).
+In mild weather the rooms move to their lower night targets instead, so their
+valves rarely ask for heat. This is the `Mild` mode: it starts at 13°C outside
+(`input_number.heating_outside_cutoff`) and ends at 11°C
+(`input_number.heating_outside_resume_cutoff`). Boosts still work. There is no
+morning warm-up on a mild morning. If the outside temperature is unknown, normal
+targets apply.
 
 The state of `switch.living_room_hive_control_heat_on_demand` shows whether a
 boost is running **now**. It does not show whether the feature is enabled, so do
 not use it as a setting. `sensor.heating_heat_on_demand_status` gives the plain
-status, and `input_boolean.heating_heat_on_demand_paused` remembers what Home
-Assistant last sent.
+status.
 
 ## Room targets and boosts
 
@@ -292,11 +297,14 @@ on Demand raises it. A valve someone has switched off is left off.
 `script.heating_boost_room` boosts one room for 15 to 120 minutes at up to 22°C.
 Hive runs and ends the boost. If the Hive cloud is unavailable, the local valves
 are raised and the room's timer restores them. `script.heating_cancel_room_boost`
-ends it early. `script.heating_start_boost` boosts the whole home for 60 minutes.
+ends it early. Hive can fail to cancel a valve boost
+([Pyhass/Pyhive#189](https://github.com/Pyhass/Pyhive/issues/189)), so the script
+waits for Hive to confirm and raises a notification if it does not. The boost
+then ends by itself or can be cancelled in the Hive app.
+`script.heating_start_boost` boosts the whole home for 60 minutes.
 
 `input_boolean.heating_policy_control_enabled` gates every command. It defaults
-to off on a clean installation, so the configuration can be inspected first. The
-only command allowed while it is off is releasing a Heat on Demand pause.
+to off on a clean installation, so the configuration can be inspected first.
 
 ## Heating monitoring
 

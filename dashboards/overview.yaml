@@ -553,8 +553,6 @@ views:
             entities:
               - entity: automation.heating_room_target_manager
                 name: Room Target Manager
-              - entity: automation.heating_heat_on_demand_manager
-                name: Heat On Demand Manager
               - entity: binary_sensor.heating_boiler_calling
                 name: Boiler Called
               - entity: sensor.heating_active_zones
