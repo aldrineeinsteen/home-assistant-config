@@ -215,18 +215,19 @@ priority is:
 2. An active whole-home `Boost`: 22°C.
 3. Manual `Holiday`: every room is held at the 10°C frost target.
 4. Automatic `Away` when stable household presence is off: 16°C.
-5. Scheduled `Sleep`, 22:00 to 06:00: each room's night target.
-6. Automatic `Home` at all other times: each room's day target.
+5. `Sleep` from 22:00: each room's night target.
+6. `Morning`, while some rooms have started their warm-up and others have not.
+7. Automatic `Home` at all other times: each room's day target.
 
-| Room | Day | Night | Valves |
-| --- | --- | --- | --- |
-| Living room (main thermostat) | 20°C | 17°C | 1 |
-| Dining Room | 21°C | 17°C | 1 |
-| Kitchen | 19°C | 16°C | 1 |
-| Utility Room | 17°C | 16°C | 1 |
-| Master Bedroom | 19°C | 17°C | 3 |
-| Chris room | 20°C | 18°C | 1 |
-| Keona room | 20°C | 18°C | 2 |
+| Room | Day | Night | Ready by | Valves |
+| --- | --- | --- | --- | --- |
+| Living room (main thermostat) | 20°C | 17°C | 06:00 | 1 |
+| Dining Room | 21°C | 17°C | 06:00 | 1 |
+| Kitchen | 19°C | 16°C | 05:00 | 1 |
+| Utility Room | 17°C | 16°C | 06:00 | 1 |
+| Master Bedroom | 19°C | 17°C | 05:00 | 3 |
+| Chris room | 20°C | 18°C | 05:00 | 1 |
+| Keona room | 20°C | 18°C | 06:00 | 2 |
 
 The `input_select.heating_manual_mode` options are `Auto`, `Holiday`, and `Off`.
 It intentionally has no `initial` value, so Home Assistant restores Holiday or
@@ -236,6 +237,25 @@ otherwise every room is set to the frost target.**
 
 Presence is stabilized before it affects heating: arrival must remain true for
 2 minutes and departure for 10 minutes. Both delays are adjustable helpers.
+
+## Morning warm-up
+
+Each room has its own wake time, `input_datetime.heating_wake_<room>`, and aims to
+be at its day target by then. `sensor.heating_<room>_warm_up_start` shows when the
+next warm-up starts:
+
+- A room starts 20 minutes early for each degree it is short of its day target,
+  up to 60 minutes. At 18°C, a room with a 20°C target starts 40 minutes early.
+- A room already at its target has no early start, so it costs nothing extra.
+- Once a warm-up starts it stays on, even as the room warms.
+- There is no warm-up when nobody is home, or in Holiday or Off.
+
+`input_number.heating_weekend_lie_in_minutes` moves every wake time later on
+Saturday and Sunday (default 0). Setting the longest warm-up to 0 makes rooms
+start at their wake time. Wake times must be between 01:00 and 10:00, because
+`schedule.heating_weekly_mode` ends night targets at 10:00 at the latest. The
+minutes per degree are an estimate: adjust them after watching a few cold
+mornings. Hot water keeps its own schedule in `packages/hot_water.yaml`.
 
 ## Boiler and Heat on Demand
 

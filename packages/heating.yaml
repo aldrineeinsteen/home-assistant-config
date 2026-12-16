@@ -237,6 +237,33 @@ input_number:
     unit_of_measurement: min
     icon: mdi:home-export-outline
 
+  heating_warm_up_minutes_per_degree:
+    name: Heating Warm-Up Minutes Per Degree
+    initial: 20
+    min: 5
+    max: 60
+    step: 5
+    unit_of_measurement: min
+    icon: mdi:timer-sand
+
+  heating_warm_up_max_minutes:
+    name: Heating Longest Warm-Up
+    initial: 60
+    min: 0
+    max: 120
+    step: 5
+    unit_of_measurement: min
+    icon: mdi:timer-sand-full
+
+  heating_weekend_lie_in_minutes:
+    name: Heating Weekend Lie-In
+    initial: 0
+    min: 0
+    max: 180
+    step: 15
+    unit_of_measurement: min
+    icon: mdi:sleep
+
   heating_daily_hours_alert:
     name: Heating Daily Hours Alert
     initial: 6
@@ -287,13 +314,64 @@ input_datetime:
     has_time: true
     icon: mdi:clock-start
 
+  heating_wake_living_room:
+    name: Heating Wake Time Living Room
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+    icon: mdi:alarm
+
+  heating_wake_dining_room:
+    name: Heating Wake Time Dining Room
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+    icon: mdi:alarm
+
+  heating_wake_kitchen:
+    name: Heating Wake Time Kitchen
+    has_date: false
+    has_time: true
+    initial: "05:00:00"
+    icon: mdi:alarm
+
+  heating_wake_utility_room:
+    name: Heating Wake Time Utility Room
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+    icon: mdi:alarm
+
+  heating_wake_master_bedroom:
+    name: Heating Wake Time Master Bedroom
+    has_date: false
+    has_time: true
+    initial: "05:00:00"
+    icon: mdi:alarm
+
+  heating_wake_chris_room:
+    name: Heating Wake Time Chris Room
+    has_date: false
+    has_time: true
+    initial: "05:00:00"
+    icon: mdi:alarm
+
+  heating_wake_keona_room:
+    name: Heating Wake Time Keona Room
+    has_date: false
+    has_time: true
+    initial: "06:00:00"
+    icon: mdi:alarm
+
+# Night targets may apply inside these blocks. Each room leaves its night target
+# at its own morning warm-up, so the morning end is only a latest limit.
 schedule:
   heating_weekly_mode:
     name: Heating Weekly Mode
     icon: mdi:calendar-clock
     monday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -302,7 +380,7 @@ schedule:
           mode: Sleep
     tuesday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -311,7 +389,7 @@ schedule:
           mode: Sleep
     wednesday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -320,7 +398,7 @@ schedule:
           mode: Sleep
     thursday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -329,7 +407,7 @@ schedule:
           mode: Sleep
     friday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -338,7 +416,7 @@ schedule:
           mode: Sleep
     saturday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -347,7 +425,7 @@ schedule:
           mode: Sleep
     sunday:
       - from: "00:00:00"
-        to: "06:00:00"
+        to: "10:00:00"
         data:
           mode: Sleep
       - from: "22:00:00"
@@ -498,6 +576,16 @@ template:
           {% set schedule_mode =
             state_attr('schedule.heating_weekly_mode', 'mode')
             | default('', true) | lower %}
+          {% set rooms = [
+            'binary_sensor.heating_living_room_daytime',
+            'binary_sensor.heating_dining_room_daytime',
+            'binary_sensor.heating_kitchen_daytime',
+            'binary_sensor.heating_utility_room_daytime',
+            'binary_sensor.heating_master_bedroom_daytime',
+            'binary_sensor.heating_chris_room_daytime',
+            'binary_sensor.heating_keona_room_daytime'
+          ] %}
+          {% set started = rooms | select('is_state', 'on') | list | count %}
           {% if manual == 'Off' %}
             Off
           {% elif is_state('timer.heating_boost', 'active') %}
@@ -507,8 +595,11 @@ template:
           {% elif not is_state('binary_sensor.heating_occupancy_stable', 'on') %}
             Away
           {% elif is_state('schedule.heating_weekly_mode', 'on')
-            and schedule_mode == 'sleep' %}
+            and schedule_mode == 'sleep' and started == 0 %}
             Sleep
+          {% elif is_state('schedule.heating_weekly_mode', 'on')
+            and schedule_mode == 'sleep' and started < rooms | count %}
+            Morning
           {% else %}
             Home
           {% endif %}
@@ -523,9 +614,6 @@ template:
         icon: mdi:information-outline
         state: >
           {% set manual = states('input_select.heating_manual_mode') %}
-          {% set schedule_mode =
-            state_attr('schedule.heating_weekly_mode', 'mode')
-            | default('', true) | lower %}
           {% if manual == 'Off' %}
             Manual Off selected; rooms held at the frost target
           {% elif is_state('timer.heating_boost', 'active') %}
@@ -534,9 +622,10 @@ template:
             Holiday selected; rooms held at the frost target
           {% elif not is_state('binary_sensor.heating_occupancy_stable', 'on') %}
             Stable presence is away
-          {% elif is_state('schedule.heating_weekly_mode', 'on')
-            and schedule_mode == 'sleep' %}
-            Weekly schedule selected night targets
+          {% elif is_state('sensor.heating_effective_mode', 'Sleep') %}
+            Night targets until each room's morning warm-up
+          {% elif is_state('sensor.heating_effective_mode', 'Morning') %}
+            Rooms are warming up for their own wake times
           {% else %}
             Stable presence selected day targets
           {% endif %}
@@ -560,7 +649,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_living_room'))
             and is_number(states('input_number.heating_night_target_living_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -577,10 +666,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_living_room_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -608,7 +696,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_dining_room'))
             and is_number(states('input_number.heating_night_target_dining_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -625,10 +713,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_dining_room_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -656,7 +743,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_kitchen'))
             and is_number(states('input_number.heating_night_target_kitchen'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -673,10 +760,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_kitchen_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -704,7 +790,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_utility_room'))
             and is_number(states('input_number.heating_night_target_utility_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -721,10 +807,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_utility_room_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -752,7 +837,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_master_bedroom'))
             and is_number(states('input_number.heating_night_target_master_bedroom'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -769,10 +854,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_master_bedroom_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -804,7 +888,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_chris_room'))
             and is_number(states('input_number.heating_night_target_chris_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -821,10 +905,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_chris_room_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -852,7 +935,7 @@ template:
         availability: >
           {{
             states('sensor.heating_effective_mode')
-              in ['Home', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
+              in ['Home', 'Morning', 'Sleep', 'Away', 'Holiday', 'Boost', 'Off']
             and is_number(states('input_number.heating_target_keona_room'))
             and is_number(states('input_number.heating_night_target_keona_room'))
             and is_number(states('input_number.heating_away_setback_target'))
@@ -869,10 +952,9 @@ template:
             states('input_number.heating_away_setback_target') | float %}
           {% if mode == 'Boost' %}
             {% set wanted = states('input_number.heating_boost_target') | float %}
-          {% elif mode == 'Home' %}
-            {% set wanted = day %}
-          {% elif mode == 'Sleep' %}
-            {% set wanted = night %}
+          {% elif mode in ['Home', 'Morning', 'Sleep'] %}
+            {% set wanted = day
+              if is_state('binary_sensor.heating_keona_room_daytime', 'on') else night %}
           {% elif mode == 'Away' %}
             {% set wanted = [away, day] | min %}
           {% else %}
@@ -892,6 +974,387 @@ template:
               'climate.keona_s_room_keona_bedroom_1',
               'climate.keona_s_room_keona_bedroom_2'
             ] }}
+
+      # Morning warm-up. A cold room starts before its wake time, by a number of
+      # minutes for each degree it is short of its day target. A warm room has no
+      # lead time, so it costs nothing extra.
+      - name: Heating Living Room Warm-Up Start
+        unique_id: heating_living_room_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_living_room')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_living_room') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_living_room_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_living_room') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_living_room_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_living_room') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
+
+      - name: Heating Dining Room Warm-Up Start
+        unique_id: heating_dining_room_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_dining_room')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_dining_room') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_dining_room_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_dining_room') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_dining_room_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_dining_room') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
+
+      - name: Heating Kitchen Warm-Up Start
+        unique_id: heating_kitchen_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_kitchen')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_kitchen') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_kitchen_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_kitchen') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_kitchen_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_kitchen') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
+
+      - name: Heating Utility Room Warm-Up Start
+        unique_id: heating_utility_room_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_utility_room')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_utility_room') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_utility_room_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_utility_room') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_utility_room_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_utility_room') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
+
+      - name: Heating Master Bedroom Warm-Up Start
+        unique_id: heating_master_bedroom_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_master_bedroom')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_master_bedroom') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_master_bedroom_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_master_bedroom') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_master_bedroom_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_master_bedroom') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
+
+      - name: Heating Chris Room Warm-Up Start
+        unique_id: heating_chris_room_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_chris_room')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_chris_room') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_chris_room_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_chris_room') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_chris_room_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_chris_room') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
+
+      - name: Heating Keona Room Warm-Up Start
+        unique_id: heating_keona_room_warm_up_start
+        device_class: timestamp
+        icon: mdi:weather-sunset-up
+        availability: >
+          {{ states('input_datetime.heating_wake_keona_room')
+            not in ['unknown', 'unavailable'] }}
+        state: >
+          {% set wake = states('input_datetime.heating_wake_keona_room') %}
+          {% set lie_in =
+            states('input_number.heating_weekend_lie_in_minutes') | int(0) %}
+          {% set temp = state_attr(
+            'binary_sensor.heating_keona_room_demand', 'current_temperature') %}
+          {% set target = [
+            states('input_number.heating_target_keona_room') | float(20),
+            states('input_number.heating_max_target') | float(22)
+          ] | min %}
+          {% set lead = [
+            [
+              (target - temp | float) * states(
+                'input_number.heating_warm_up_minutes_per_degree') | float(20),
+              0
+            ] | max,
+            states('input_number.heating_warm_up_max_minutes') | float(60)
+          ] | min | round(0) | int if is_number(temp) else 0 %}
+          {% set ns = namespace(next=none) %}
+          {% for offset in [0, 1] %}
+            {% set at = today_at(wake) + timedelta(days=offset) %}
+            {% set at = at + timedelta(
+              minutes=lie_in if at.weekday() >= 5 else 0) %}
+            {% if ns.next is none and at > now() %}
+              {% set ns.next = at %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.next - timedelta(minutes=lead)).isoformat() }}
+        attributes:
+          lead_minutes: >
+            {% set temp = state_attr(
+              'binary_sensor.heating_keona_room_demand', 'current_temperature') %}
+            {% set target = [
+              states('input_number.heating_target_keona_room') | float(20),
+              states('input_number.heating_max_target') | float(22)
+            ] | min %}
+            {{
+              [
+                [
+                  (target - temp | float) * states(
+                    'input_number.heating_warm_up_minutes_per_degree') | float(20),
+                  0
+                ] | max,
+                states('input_number.heating_warm_up_max_minutes') | float(60)
+              ] | min | round(0) | int if is_number(temp) else 0
+            }}
 
       - name: Heating Heat On Demand Status
         unique_id: heating_heat_on_demand_status
@@ -930,6 +1393,195 @@ template:
 
   # A room has demand when one of its own valves is asking for heat.
   - binary_sensor:
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Living Room Daytime
+        unique_id: heating_living_room_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_living_room') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_living_room_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Dining Room Daytime
+        unique_id: heating_dining_room_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_dining_room') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_dining_room_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Kitchen Daytime
+        unique_id: heating_kitchen_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_kitchen') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_kitchen_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Utility Room Daytime
+        unique_id: heating_utility_room_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_utility_room') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_utility_room_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Master Bedroom Daytime
+        unique_id: heating_master_bedroom_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_master_bedroom') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_master_bedroom_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Chris Room Daytime
+        unique_id: heating_chris_room_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_chris_room') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_chris_room_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
+      # Once a warm-up starts it stays on, even as the room warms and needs less time.
+      - name: Heating Keona Room Daytime
+        unique_id: heating_keona_room_daytime
+        icon: mdi:white-balance-sunny
+        state: >
+          {% set wake = states('input_datetime.heating_wake_keona_room') %}
+          {% if not is_state('schedule.heating_weekly_mode', 'on') %}
+            true
+          {% elif now().hour >= 12 or wake in ['unknown', 'unavailable'] %}
+            false
+          {% else %}
+            {% set at = today_at(wake) + timedelta(
+              minutes=states('input_number.heating_weekend_lie_in_minutes') | int(0)
+                if now().weekday() >= 5 else 0) %}
+            {% set lead = state_attr(
+              'sensor.heating_keona_room_warm_up_start', 'lead_minutes') | int(0) %}
+            {% set longest =
+              states('input_number.heating_warm_up_max_minutes') | int(60) %}
+            {{
+              now() >= at - timedelta(minutes=lead)
+              or (
+                this.state | default('off') == 'on'
+                and now() >= at - timedelta(minutes=longest)
+              )
+            }}
+          {% endif %}
+
       # Heat on Demand raises this thermostat to about 27°C on behalf of another
       # room, so only count it when its own target is within the allowed maximum.
       - name: Heating Living Room Demand

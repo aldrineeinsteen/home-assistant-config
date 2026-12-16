@@ -37,6 +37,10 @@ critical_dashboards:
         - sensor.heating_effective_mode_reason
       control_status:
         - sensor.heating_repository_control_status
+      morning_warm_up:
+        - input_datetime.heating_wake_chris_room
+        - input_datetime.heating_wake_master_bedroom
+        - input_datetime.heating_wake_keona_room
       boiler_calling:
         - binary_sensor.heating_boiler_calling
       heat_on_demand:
