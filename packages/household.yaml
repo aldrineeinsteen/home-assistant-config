@@ -149,15 +149,15 @@ template:
         availability: >
           {% set temps = [
             state_attr('climate.chris_bedroom_1', 'current_temperature'),
-            state_attr('climate.keona_bedroom_1', 'current_temperature'),
-            state_attr('climate.keona_bedroom_2', 'current_temperature')
+            state_attr('climate.radiator_valve_1', 'current_temperature'),
+            state_attr('climate.radiator_valve_1_3', 'current_temperature')
           ] %}
           {{ temps | select('number') | list | count > 0 }}
         state: >
           {% set temps = [
             state_attr('climate.chris_bedroom_1', 'current_temperature'),
-            state_attr('climate.keona_bedroom_1', 'current_temperature'),
-            state_attr('climate.keona_bedroom_2', 'current_temperature')
+            state_attr('climate.radiator_valve_1', 'current_temperature'),
+            state_attr('climate.radiator_valve_1_3', 'current_temperature')
           ] %}
           {% set valid = temps | select('number') | list %}
           {{ (valid | sum / valid | count) | round(1) if valid | count > 0 else none }}
@@ -218,9 +218,9 @@ template:
         device_class: temperature
         state_class: measurement
         availability: >
-          {{ is_number(state_attr('climate.keona_bedroom_1', 'current_temperature')) }}
+          {{ is_number(state_attr('climate.radiator_valve_1', 'current_temperature')) }}
         state: >
-          {{ state_attr('climate.keona_bedroom_1', 'current_temperature') | float }}
+          {{ state_attr('climate.radiator_valve_1', 'current_temperature') | float }}
 
       - name: Heating Keona Bedroom 2 Current Temperature
         unique_id: heating_keona_bedroom_2_current_temperature
@@ -228,9 +228,9 @@ template:
         device_class: temperature
         state_class: measurement
         availability: >
-          {{ is_number(state_attr('climate.keona_bedroom_2', 'current_temperature')) }}
+          {{ is_number(state_attr('climate.radiator_valve_1_3', 'current_temperature')) }}
         state: >
-          {{ state_attr('climate.keona_bedroom_2', 'current_temperature') | float }}
+          {{ state_attr('climate.radiator_valve_1_3', 'current_temperature') | float }}
 
       - name: Heating Keona Room Current Temperature
         unique_id: heating_keona_room_current_temperature
@@ -239,14 +239,14 @@ template:
         state_class: measurement
         availability: >
           {% set temps = [
-            state_attr('climate.keona_bedroom_1', 'current_temperature'),
-            state_attr('climate.keona_bedroom_2', 'current_temperature')
+            state_attr('climate.radiator_valve_1', 'current_temperature'),
+            state_attr('climate.radiator_valve_1_3', 'current_temperature')
           ] %}
           {{ temps | select('number') | list | count > 0 }}
         state: >
           {% set temps = [
-            state_attr('climate.keona_bedroom_1', 'current_temperature'),
-            state_attr('climate.keona_bedroom_2', 'current_temperature')
+            state_attr('climate.radiator_valve_1', 'current_temperature'),
+            state_attr('climate.radiator_valve_1_3', 'current_temperature')
           ] %}
           {% set valid = temps | select('number') | list %}
           {{ (valid | sum / valid | count) | round(1) if valid | count > 0 else none }}

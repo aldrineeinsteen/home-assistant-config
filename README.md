@@ -147,7 +147,7 @@ the camera's network connection is poor.
 ## Hot water
 
 `packages/hot_water.yaml` keeps Hive hot water separate from the space-heating
-policy. It uses the existing `water_heater.hive_control` entity and creates no
+policy. It uses the existing `water_heater.living_room_hive_control` entity and creates no
 new input helpers or timers.
 
 The weekly schedule is on from 05:45 to 07:30 on weekdays, 07:00 to 10:00 at
@@ -168,7 +168,7 @@ single health state shown on the Local Services dashboard. A sustained failure
 of ten minutes triggers a guarded power cycle, with a six-hour cooldown between
 attempts. The same restart script is available as a manual dashboard action.
 
-The cloud status is Hive's own `binary_sensor.hive_hub_hive_hub_status`. The
+The cloud status is Hive's own `binary_sensor.master_bedroom_hive_hub_hive_hub_status`. The
 physical bridge is independently represented by `climate.hive_control`, which
 Home Assistant registers beneath the HomeKit Controller device
 `Hive Bridge (IJA-603)`, model `NANO3` by Hive. Recovery is triggered by that
