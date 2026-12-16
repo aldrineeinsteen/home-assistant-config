@@ -108,11 +108,8 @@ use that behavior. Changes made from the UI remain effective until the next
 Home Assistant restart, when the version-controlled YAML default is applied
 again.
 
-The captured defaults are 20°C for the ground floor, first floor, Chris room,
-and Keona room; 22°C for the Dining Room; 13°C for the outside warm-weather
-cutoff; 11°C for its resume cutoff; and 6°C for the freezing cutoff. The
-previously hardcoded defaults are 12°C for the away setback, 8°C for Chris and
-Keona room frost protection, and 0.3°C for demand hysteresis.
+The defaults are listed under "Heating modes" below. Each room has a day and a
+night target, and every target is limited by one maximum (22°C).
 
 ## Garden motion lighting
 
@@ -214,138 +211,86 @@ not an error or a hot-water temperature.
 `sensor.heating_effective_mode_reason` explains why it was selected. Mode
 priority is:
 
-1. Manual `Off`.
-2. An active temporary `Boost`.
-3. Manual `Holiday`.
-4. Automatic `Away` when stable household presence is off.
-5. Scheduled `Sleep` while someone is home.
-6. Automatic `Home` at all other occupied times.
+1. Manual `Off`: every room is held at the 10°C frost target.
+2. An active whole-home `Boost`: 22°C.
+3. Manual `Holiday`: every room is held at the 10°C frost target.
+4. Automatic `Away` when stable household presence is off: 16°C.
+5. Scheduled `Sleep`, 22:00 to 06:00: each room's night target.
+6. Automatic `Home` at all other times: each room's day target.
+
+| Room | Day | Night | Valves |
+| --- | --- | --- | --- |
+| Living room (main thermostat) | 20°C | 17°C | 1 |
+| Dining Room | 21°C | 17°C | 1 |
+| Kitchen | 19°C | 16°C | 1 |
+| Utility Room | 17°C | 16°C | 1 |
+| Master Bedroom | 19°C | 17°C | 3 |
+| Chris room | 20°C | 18°C | 1 |
+| Keona room | 20°C | 18°C | 2 |
 
 The `input_select.heating_manual_mode` options are `Auto`, `Holiday`, and `Off`.
 It intentionally has no `initial` value, so Home Assistant restores Holiday or
-Off after a restart until it is explicitly returned to Auto. On a clean
-installation, Auto is the first option. Selecting Off cancels an active Boost,
-and the Boost start script refuses to start while Off is selected.
-
-`schedule.heating_weekly_mode` selects Sleep with an 18°C target from midnight
-to 07:00 every day. Additional evening or daytime blocks can be added when the
-household schedule is known. Scheduled targets are constrained to the existing
-15–24°C safety range (15–25°C for the Dining Room). When the schedule is
-inactive, an occupied home uses Home mode.
+Off after a restart until it is explicitly returned to Auto with
+`script.heating_clear_manual_mode`. **Check it is `Auto` before enabling control,
+otherwise every room is set to the frost target.**
 
 Presence is stabilized before it affects heating: arrival must remain true for
 2 minutes and departure for 10 minutes. Both delays are adjustable helpers.
 
-Boost starts through `script.heating_start_boost`, using a 22°C target for 60
-minutes by default. Both values are adjustable. `timer.heating_boost` restores
-across restarts, and when it becomes idle the effective mode automatically
-returns to the applicable Holiday, Away, Sleep, or Home state. Boost can be
-ended early with `script.heating_cancel_boost`; manual modes can be cleared with
-`script.heating_clear_manual_mode`.
+## Boiler and Heat on Demand
 
-Away, Holiday, and Off suppress normal demand but do not suppress verified
-frost protection. Frost-only boiler demand uses the configured 12°C away
-setback rather than the high boiler-call temperature, while Chris and Keona rooms' TRVs
-uses its configured frost target. If all indoor sensors are invalid, Boost is
-suppressed unless frost protection is required, in which case the lower away
-setback is used.
+Hive's Heat on Demand fires the boiler when a room's valve asks for heat. It does
+this by raising the main thermostat to about 27°C until the room is satisfied.
+Home Assistant does not use the thermostat as a boiler switch. It only sets room
+targets, so the two cannot fight and heating continues if Home Assistant is down.
 
-## Boiler demand policy
+In the nine days to 16 December 2026 the boiler was called for 123 hours, and for
+117 of those the Dining Room (then set to 25°C) was the only room asking. Room
+targets are therefore the main cost control.
 
-The central Hive entity is treated as a boiler switch controlled through its
-thermostat interface, not as another room zone. Read-only inspection of the live
-entity showed that `climate.hive_control` has its own room reading, a separate
-target, `off`/`heat` modes, an `hvac_action`, and a supported target range of
-7–35°C. The room TRVs expose their own readings and HVAC actions independently.
+`automation.heating_heat_on_demand_manager` pauses Heat on Demand only while
+`binary_sensor.outside_warm_enough_for_heating_off` is on (13°C and above, until
+it falls to 11°C). Freezing weather (6°C), any boost, and an unknown outside
+temperature always allow it. Disabling repository control also releases a pause.
 
-For normal zone demand, the policy uses a dedicated boiler-call temperature
-rather than copying a comfort target to Hive. A zone target such as 20°C can be
-below Hive's own room reading and therefore fail to call for heat even when
-another zone is cold. `input_number.heating_boiler_call_temperature` defaults
-to 30°C and is constrained to 24–35°C. It is a demand signal: room comfort
-remains controlled by the zone targets and TRVs. Frost-only demand retains the
-lower away-setback target so cold-weather protection does not become an
-unconditional high-temperature boiler call.
+The state of `switch.living_room_hive_control_heat_on_demand` shows whether a
+boost is running **now**. It does not show whether the feature is enabled, so do
+not use it as a setting. `sensor.heating_heat_on_demand_status` gives the plain
+status, and `input_boolean.heating_heat_on_demand_paused` remembers what Home
+Assistant last sent.
 
-Each of the five valid zones has an explicit demand binary sensor. Home, Sleep, and Boost
-modes make a zone eligible; Away, Holiday, and Off suppress normal zone demand.
-A zone starts requesting heat below `target - hysteresis` and keeps requesting
-until it reaches `target + hysteresis`. Invalid zones become unavailable and do
-not block other valid zones. Boost uses the Boost target; scheduled Home/Sleep
-targets still use the schedule block's optional `target` value.
+## Room targets and boosts
 
-The boiler defaults to a 10-minute minimum-on period and a 5-minute minimum-off
-period. Manual Off can end an on period immediately. Verified frost demand can
-start the boiler during the minimum-off period. The timing is based on the last
-acknowledged Hive HVAC-mode change, so it is conservative for a few minutes
-after Home Assistant starts.
+`automation.heating_room_target_manager` sends a target only when something
+changes: the schedule, the mode, a target helper, the end of a boost, a valve
+coming back online, or control being enabled. It also re-sends every target five
+minutes after a restart. A small manual change at a valve therefore lasts until
+the next change. A valve left above the maximum (22°C) for two hours is returned
+to its target. The living room thermostat is excluded from that rule because Heat
+on Demand raises it. A valve someone has switched off is left off.
 
-Commands are idempotent: HVAC mode and target are sent only when the live Hive
-state differs. Each command is allowed one retry, and only after a 15-second
-acknowledgement timeout. Target acknowledgement uses the configurable 0.2°C
-tolerance instead of exact floating-point equality.
+`script.heating_boost_room` boosts one room for 15 to 120 minutes at up to 22°C.
+Hive runs and ends the boost. If the Hive cloud is unavailable, the local valves
+are raised and the room's timer restores them. `script.heating_cancel_room_boost`
+ends it early. `script.heating_start_boost` boosts the whole home for 60 minutes.
 
-Dashboard and troubleshooting entities are:
+`input_boolean.heating_policy_control_enabled` gates every command. It defaults
+to off on a clean installation, so the configuration can be inspected first. The
+only command allowed while it is off is releasing a Heat on Demand pause.
 
-- `binary_sensor.heating_ground_floor_demand`
-- `binary_sensor.heating_first_floor_demand`
-- `binary_sensor.heating_chris_room_demand`
-- `binary_sensor.heating_keona_room_demand`
-- `binary_sensor.heating_dining_room_demand`
-- `binary_sensor.heating_boiler_demand`
-- `sensor.heating_active_zones`
-- `sensor.heating_requested_target`
-- `sensor.heating_boiler_lockout_reason`
-- `input_boolean.heating_policy_control_enabled`
+## Heating monitoring
 
-The Home dashboard uses these current policy entities and no longer points to
-the superseded turn-on/turn-off automation IDs from the original live
-dashboard export.
+- `binary_sensor.heating_boiler_calling`: Hive is calling the boiler.
+- `binary_sensor.heating_<room>_demand`: that room's own valve is asking.
+- `sensor.heating_active_zones`: the rooms asking now.
+- `sensor.heating_actual_on_time_last_24_hours` and
+  `sensor.heating_<room>_on_time_last_24_hours`: hours in the last day.
+- `input_text.heating_last_demand_source`: rooms asking at the last boiler call.
 
-The repository control helper defaults to off on a clean installation. This
-allows the complete configuration to be loaded and inspected without sending
-commands to Hive or any TRV. The Heating Monitor shows both the toggle and
-`sensor.heating_repository_control_status`: `Control active` when commands can
-be sent, or `Monitoring only — commands blocked` otherwise. Turn the helper on
-only after the diagnostics and live entity mappings have been verified. Lockout reasons distinguish that
-shadow state (`control_disabled`), minimum-on/off timing, manual and presence
-modes, warm-weather cutoff, unavailable Hive control, invalid modes, all indoor
-sensors failing, and the ordinary absence of zone demand.
-
-The zone TRV manager applies the same policy to the Utility Room, both Master
-Bedroom TRVs, Chris's room, Keona's room, and the Dining Room. A TRV is put into
-heat mode only while its zone has valid demand; it is explicitly turned off when
-satisfied, during the warm-weather cutoff, or when its normal mode is
-suppressed. In Away, Holiday, and Manual Off, a valid freezing outside
-temperature can still open an individual TRV at its configured frost target.
-Mode and target commands are idempotent and receive at most one acknowledgement
-retry.
-
-## Heating failure behavior
-
-The heating policy treats the ground floor, first floor, Chris room, Keona room,
-and Dining Room temperature sources independently. An unavailable or non-numeric
-source is excluded instead of being interpreted as `0°C`, so the remaining valid
-zones continue to control heating. When all five indoor sources are invalid, normal
-zone control pauses and a single persistent notification is created. Existing
-Hive state is left unchanged unless a valid outside temperature confirms that
-frost protection is required; in that degraded state, Hive uses the configured
-away setback rather than an unverified normal room target.
-
-The outside temperature is validated separately. If it is unavailable,
-weather-based warm shutoff and frost detection pause while valid indoor zones
-continue normal temperature control. To avoid alerts caused by a weather
-integration restarting, a persistent notification is created only when
-heating policy control is enabled and the reading has remained unavailable for
-15 minutes. It is dismissed when the reading recovers or policy control is
-disabled. Frost protection therefore runs only from a valid outside reading at
-or below the configured freezing cutoff.
-
-Normal heating stops when the outside temperature reaches the configured
-13°C warm-weather cutoff. It remains stopped until the temperature falls to the
-separate 11°C resume cutoff, avoiding repeated on/off changes while the weather
-hovers near the threshold. Both values are adjustable; the resume cutoff is
-limited below the shutoff threshold.
+Home Assistant raises a notification when the boiler is called for more than 6
+hours in 24, when a room above 23°C is still asking for heat for 30 minutes, and
+when a valve does not confirm a target after one retry. Upstairs rooms are often
+warm because heat rises, so warmth alone does not trigger an alert.
 
 Household presence includes Aldrine, Evangeline, Chris, and Keona.
 

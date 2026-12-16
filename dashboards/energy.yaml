@@ -293,14 +293,20 @@ views:
         entities:
           - entity: sensor.heating_utility_room_current_temperature
             name: Utility Room TRV
+          - entity: sensor.heating_kitchen_current_temperature
+            name: Kitchen TRV
           - entity: sensor.heating_dining_room_current_temperature
             name: Dining Room TRV
       - type: history-graph
         title: Ground Floor Heating On / Demand
         hours_to_show: 24
         entities:
-          - entity: binary_sensor.heating_ground_floor_demand
-            name: Ground Floor Demand
+          - entity: binary_sensor.heating_living_room_demand
+            name: Living Room Demand
+          - entity: binary_sensor.heating_kitchen_demand
+            name: Kitchen Demand
+          - entity: binary_sensor.heating_utility_room_demand
+            name: Utility Room Demand
           - entity: binary_sensor.heating_dining_room_demand
             name: Dining Room Demand
   - title: First Floor
@@ -331,8 +337,8 @@ views:
         title: First Floor Heating On / Demand
         hours_to_show: 24
         entities:
-          - entity: binary_sensor.heating_first_floor_demand
-            name: First Floor Demand
+          - entity: binary_sensor.heating_master_bedroom_demand
+            name: Master Bedroom Demand
   - title: Second Floor
     path: second-floor
     icon: mdi:home-floor-2

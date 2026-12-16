@@ -10,11 +10,27 @@ template:
 
       - name: "Gas Unit Rate"
         unit_of_measurement: "£/kWh"
-        state: 0.0541
+        availability: >
+          {{
+            is_number(states('sensor.octopus_energy_gas_e6e12701832423_7436504601_current_rate'))
+          }}
+        state: >
+          {{
+            states('sensor.octopus_energy_gas_e6e12701832423_7436504601_current_rate')
+            | float
+          }}
 
       - name: "Gas Standing Charge Daily"
         unit_of_measurement: "£"
-        state: 0.311
+        availability: >
+          {{
+            is_number(states('sensor.octopus_energy_gas_e6e12701832423_7436504601_current_standing_charge'))
+          }}
+        state: >
+          {{
+            states('sensor.octopus_energy_gas_e6e12701832423_7436504601_current_standing_charge')
+            | float
+          }}
 
       - name: "Electricity Standing Charge Monthly"
         unit_of_measurement: "£"
@@ -26,6 +42,8 @@ template:
 
       - name: "Gas Standing Charge Monthly"
         unit_of_measurement: "£"
+        availability: >
+          {{ is_number(states('sensor.gas_standing_charge_daily')) }}
         state: >
           {{
             (states('sensor.gas_standing_charge_daily')
