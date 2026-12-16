@@ -111,7 +111,7 @@ views:
             entities:
               - entity: sensor.hive_hub_health
                 name: Service Health
-              - entity: binary_sensor.hive_hub_hive_hub_status
+              - entity: binary_sensor.master_bedroom_hive_hub_hive_hub_status
                 name: Hive Cloud Connected
               - entity: climate.hive_control
                 name: Physical Bridge Control

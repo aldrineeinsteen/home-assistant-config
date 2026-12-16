@@ -46,16 +46,16 @@ template:
       - name: "Hive Hot Water Status"
         unique_id: hive_hot_water_status
         state: >
-          {% if states('water_heater.hive_control')
+          {% if states('water_heater.living_room_hive_control')
               in ['unavailable', 'unknown'] %}
             Unavailable
           {% elif is_state(
-              'binary_sensor.hive_control_hotwater_boost',
+              'binary_sensor.living_room_hive_control_hotwater_boost',
               'on'
             ) %}
             Boosting
           {% elif is_state(
-              'binary_sensor.hive_control_hotwater_state',
+              'binary_sensor.living_room_hive_control_hotwater_state',
               'on'
             ) %}
             On
@@ -63,16 +63,16 @@ template:
             Off
           {% endif %}
         icon: >
-          {% if states('water_heater.hive_control')
+          {% if states('water_heater.living_room_hive_control')
               in ['unavailable', 'unknown'] %}
             mdi:water-alert
           {% elif is_state(
-              'binary_sensor.hive_control_hotwater_boost',
+              'binary_sensor.living_room_hive_control_hotwater_boost',
               'on'
             ) %}
             mdi:water-plus
           {% elif is_state(
-              'binary_sensor.hive_control_hotwater_state',
+              'binary_sensor.living_room_hive_control_hotwater_state',
               'on'
             ) %}
             mdi:water-boiler
@@ -80,11 +80,11 @@ template:
             mdi:water-boiler-off
           {% endif %}
         attributes:
-          base_mode: "{{ states('water_heater.hive_control') }}"
+          base_mode: "{{ states('water_heater.living_room_hive_control') }}"
           boost: >
-            {{ states('binary_sensor.hive_control_hotwater_boost') }}
+            {{ states('binary_sensor.living_room_hive_control_hotwater_boost') }}
           heating_output: >
-            {{ states('binary_sensor.hive_control_hotwater_state') }}
+            {{ states('binary_sensor.living_room_hive_control_hotwater_state') }}
 
 script:
   hot_water_set_boost:
@@ -114,7 +114,7 @@ script:
           - condition: template
             value_template: >
               {{
-                states('water_heater.hive_control')
+                states('water_heater.living_room_hive_control')
                   in ['unavailable', 'unknown']
               }}
         then:
@@ -129,13 +129,13 @@ script:
             error: true
       - action: hive.boost_hot_water
         data:
-          entity_id: water_heater.hive_control
+          entity_id: water_heater.living_room_hive_control
           on_off: "{{ boost_state }}"
           time_period: "{{ duration }}"
       - wait_template: >
           {{
             is_state(
-              'binary_sensor.hive_control_hotwater_boost',
+              'binary_sensor.living_room_hive_control_hotwater_boost',
               boost_state
             )
           }}
@@ -146,7 +146,7 @@ script:
             value_template: >
               {{
                 not is_state(
-                  'binary_sensor.hive_control_hotwater_boost',
+                  'binary_sensor.living_room_hive_control_hotwater_boost',
                   boost_state
                 )
               }}
@@ -218,17 +218,17 @@ automation:
       - platform: state
         entity_id: schedule.hot_water_weekly
       - platform: state
-        entity_id: water_heater.hive_control
+        entity_id: water_heater.living_room_hive_control
         from: "unavailable"
       - platform: state
-        entity_id: water_heater.hive_control
+        entity_id: water_heater.living_room_hive_control
         from: "unknown"
       - platform: homeassistant
         event: start
     action:
       - wait_template: >
           {{
-            states('water_heater.hive_control')
+            states('water_heater.living_room_hive_control')
               not in ['unavailable', 'unknown']
           }}
         timeout: "00:10:00"
@@ -241,8 +241,8 @@ automation:
             sequence:
               - action: water_heater.turn_on
                 target:
-                  entity_id: water_heater.hive_control
+                  entity_id: water_heater.living_room_hive_control
         default:
           - action: water_heater.turn_off
             target:
-              entity_id: water_heater.hive_control
+              entity_id: water_heater.living_room_hive_control

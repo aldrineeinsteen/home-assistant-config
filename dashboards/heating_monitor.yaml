@@ -57,9 +57,9 @@ views:
                 name: Hive Available
               - entity: climate.hive_control
                 name: Heating Bridge
-              - entity: water_heater.hive_control
+              - entity: water_heater.living_room_hive_control
                 name: Hot Water Bridge
-              - entity: binary_sensor.hive_control_hotwater_state
+              - entity: binary_sensor.living_room_hive_control_hotwater_state
                 name: Boiler Hot-Water Output
   - title: Actions
     path: actions
