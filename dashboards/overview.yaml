@@ -28,8 +28,133 @@ views:
             entity: climate.hive_control
             name: Main Heating
           - type: tile
+            entity: sensor.ground_floor_avg_temperature
+            name: Ground Floor Avg Temp
+          - type: tile
             entity: sensor.first_floor_avg_temperature
             name: First Floor Avg Temp
+          - type: tile
+            entity: sensor.second_floor_avg_temperature
+            name: Second Floor Avg Temp
+      - type: grid
+        cards:
+          - type: heading
+            heading: Room Temperatures
+            icon: mdi:home-thermometer
+          - type: heading
+            heading: Ground Floor
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.heating_living_room_current_temperature
+            name: Living Room
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_living_room
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: sensor.heating_dining_room_current_temperature
+            name: Dining Room
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_dining_room
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: sensor.heating_kitchen_current_temperature
+            name: Kitchen
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_kitchen
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: sensor.heating_utility_room_current_temperature
+            name: Utility Room
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_utility_room
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: heading
+            heading: First Floor
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.first_floor_avg_temperature
+            name: Master Bedroom
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_master_bedroom
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: heading
+            heading: Second Floor
+            heading_style: subtitle
+          - type: tile
+            entity: sensor.heating_chris_room_current_temperature
+            name: Chris Room
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_chris_room
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: sensor.heating_keona_room_current_temperature
+            name: Keona Room
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: input_number.heating_target_keona_room
+            name: Day Target
+            grid_options:
+              columns: 6
+              rows: 2
+            features:
+              - type: numeric-input
+                style: buttons
       - type: grid
         cards:
           - type: heading
