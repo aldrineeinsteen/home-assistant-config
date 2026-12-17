@@ -1,0 +1,108 @@
+# Keona's own dashboard. It shows only this room, but it is not a lock: Home
+# Assistant lets every user control every entity.
+title: Keona
+views:
+  - title: My Room
+    path: room
+    icon: mdi:bed
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: My Room
+            icon: mdi:bed
+          - type: tile
+            entity: sensor.heating_keona_room_current_temperature
+            name: Now
+          - type: tile
+            entity: sensor.heating_keona_room_effective_target
+            name: Target
+          - type: tile
+            entity: binary_sensor.heating_keona_room_demand
+            name: Heating
+          - type: tile
+            entity: sensor.heating_keona_room_on_time_last_24_hours
+            name: Heat Last 24h
+          - type: history-graph
+            title: Last 24 Hours
+            hours_to_show: 24
+            entities:
+              - entity: sensor.heating_keona_room_current_temperature
+                name: Room
+              - entity: sensor.heating_keona_room_effective_target
+                name: Target
+      - type: grid
+        cards:
+          - type: heading
+            heading: Comfort
+            icon: mdi:thermostat
+          - type: tile
+            entity: input_number.heating_target_keona_room
+            name: Day Target
+            grid_options:
+              columns: full
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: tile
+            entity: input_number.heating_night_target_keona_room
+            name: Night Target (from 22:00)
+            grid_options:
+              columns: full
+            features:
+              - type: numeric-input
+                style: buttons
+          - type: entities
+            title: Morning
+            show_header_toggle: false
+            state_color: true
+            entities:
+              - entity: input_datetime.heating_wake_keona_room
+                name: Warm By
+              - entity: sensor.heating_keona_room_warm_up_start
+                name: Next Warm-Up Starts
+          - type: markdown
+            content: >
+              Rooms are limited to
+              {{ states('input_number.heating_max_target') }}°C, even if a higher
+              target is set.
+      - type: grid
+        cards:
+          - type: heading
+            heading: Boost
+            icon: mdi:fire
+          - type: entities
+            show_header_toggle: false
+            entities:
+              - entity: timer.heating_boost_keona_room
+                name: Boost remaining
+              - type: buttons
+                entities:
+                  - entity: script.heating_boost_room
+                    name: 30 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: keona_room
+                        minutes: 30
+                  - entity: script.heating_boost_room
+                    name: 60 min
+                    icon: mdi:fire
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_boost_room
+                      data:
+                        room: keona_room
+                        minutes: 60
+                  - entity: script.heating_cancel_room_boost
+                    name: Cancel
+                    icon: mdi:fire-off
+                    tap_action:
+                      action: perform-action
+                      perform_action: script.heating_cancel_room_boost
+                      data:
+                        room: keona_room
