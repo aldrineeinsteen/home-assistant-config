@@ -60,21 +60,36 @@ sensitive and unreliable copy of `.storage`.
 
 ## Dashboards
 
-The four dashboards registered on the Raspberry Pi were exported through Home
-Assistant's read-only dashboard editor and converted to normal YAML files:
+Nine YAML dashboards are registered in `configuration.yaml`. The original four
+(Home, Devices, Energy and Map) were exported through Home Assistant's read-only
+dashboard editor.
+
+Open to everyone:
 
 - `dashboards/overview.yaml` — Home, shown in the sidebar. The top row is Home,
   Heating Overview (with the average for each floor) and Security. Below it, Rooms
   Overview has one column per room: temperature, current target, whether the room
   is asking for heat, and +/− buttons for its day target.
-- `dashboards/devices.yaml` — Devices, shown in the sidebar.
-- `dashboards/energy.yaml` — Energy, shown in the sidebar.
+- `dashboards/chris.yaml` (`repo-chris`) and `dashboards/keona.yaml`
+  (`repo-keona`) — a personal dashboard for one room: temperature, day and night
+  targets, wake time, and a 30 or 60 minute boost. Each person makes theirs the
+  page they land on, while signed in as themselves, under Profile > Appearance >
+  Dashboard.
+
+Administrators only:
+
+- `dashboards/controls.yaml` (`repo-controls`) — Controls: house-wide heating, hot
+  water, room boosts, and automations.
+- `dashboards/heating_monitor.yaml` — Heating Monitor.
+- `dashboards/devices.yaml` — Devices.
+- `dashboards/local_services.yaml` — Local Services.
+- `dashboards/energy.yaml` (`dashboard-energy`) — Energy.
 - `dashboards/map.yaml` — Map, hidden from the sidebar.
 
-`configuration.yaml` declares each file as a YAML dashboard under the paths
-`repo-overview`, `repo-devices`, `repo-energy`, and `repo-map`. After migration,
-`repo-overview` is titled Home and shown in the sidebar. The other repository
-dashboards remain hidden until deliberately promoted. The original storage-mode
+Administrator-only dashboards hide controls; they do not block them. Home Assistant
+lets every user control every entity, so these are not a security boundary.
+
+`repo-overview` is titled Home. The original storage-mode
 dashboards remain available for rollback; the user's frontend preference makes
 Home the default and hides the old Overview shortcut. The Map dashboard's
 `strategy: map` definition remains auto-generated from the entities available
@@ -86,7 +101,7 @@ Heating Monitor, Local Services, and Energy dashboards remain stable across
 reboots and device renames.
 
 Open the first view at `/repo-overview/0`, `/repo-devices/0`,
-`/repo-energy/0`, or `/repo-map/0`. On this Home Assistant version, the bare
+`/dashboard-energy/0`, or `/repo-map/0`. On this Home Assistant version, the bare
 dashboard path (for example `/repo-overview`) does not redirect to its first
 view and returns 404 even though the dashboard is registered correctly.
 
@@ -155,7 +170,7 @@ weekends, and 17:30 to 18:15 every day. At every other time Home Assistant
 turns the water heater off. The schedule is also applied on Home Assistant
 startup, so a restart cannot leave hot water permanently on.
 
-The Heating view on the Home dashboard offers 30-, 60-, and 120-minute Hive
+The Heating Controls view on the Controls dashboard offers 30-, 60-, and 120-minute Hive
 boosts plus a cancel action. Hive tracks the timed boost and returns to the
 current water-heater mode when it expires; the weekly schedule remains
 responsible for the normal on/off windows.

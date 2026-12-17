@@ -94,8 +94,10 @@ repository heating automations load but cannot send Hive or TRV commands.
 Verify in this order:
 
 1. Home Assistant finishes starting and another `ha core check` succeeds.
-2. The four candidate dashboards load at `/repo-overview/0`,
-   `/repo-devices/0`, `/repo-energy/0`, and `/repo-map/0`. The trailing `/0`
+2. The nine dashboards load at `/repo-overview/0`, `/repo-chris/0`,
+   `/repo-keona/0`, `/repo-controls/0`, `/repo-heating-monitor/0`,
+   `/repo-devices/0`, `/repo-local-services/0`, `/dashboard-energy/0`, and
+   `/repo-map/0`. The trailing `/0`
    selects the first view and is required on the audited Home Assistant version.
 3. `binary_sensor.anyone_home` reflects Aldrine, Evangeline, Chris, and Keona.
 4. Dining Room, Kitchen, Utility Room, Master Bedroom, Chris room, and Keona room

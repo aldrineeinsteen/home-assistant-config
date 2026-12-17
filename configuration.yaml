@@ -39,6 +39,27 @@ lovelace:
       title: Heating Monitor
       icon: mdi:radiator
       show_in_sidebar: true
+      require_admin: true
+    repo-controls:
+      mode: yaml
+      filename: repos/home-assistant-config/dashboards/controls.yaml
+      title: Controls
+      icon: mdi:tune-vertical
+      show_in_sidebar: true
+      require_admin: true
+    repo-chris:
+      mode: yaml
+      filename: repos/home-assistant-config/dashboards/chris.yaml
+      title: Chris
+      icon: mdi:account
+      show_in_sidebar: true
+      require_admin: false
+    repo-keona:
+      mode: yaml
+      filename: repos/home-assistant-config/dashboards/keona.yaml
+      title: Keona
+      icon: mdi:account
+      show_in_sidebar: true
       require_admin: false
     dashboard-energy:
       mode: yaml
