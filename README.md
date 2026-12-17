@@ -82,7 +82,9 @@ Administrators only:
   water, room boosts, and automations.
 - `dashboards/heating_monitor.yaml` — Heating Monitor.
 - `dashboards/devices.yaml` — Devices.
-- `dashboards/local_services.yaml` — Local Services.
+- `dashboards/local_services.yaml` — Local Services. Its Manage VPN and QR Codes
+  button opens the wg-easy admin page at `https://wg.lan`, which has its own login
+  (see `infrastructure/README.md`).
 - `dashboards/energy.yaml` (`dashboard-energy`) — Energy.
 - `dashboards/map.yaml` — Map, hidden from the sidebar.
 

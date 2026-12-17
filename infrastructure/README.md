@@ -55,6 +55,72 @@ The publisher does not expose the Docker socket or WireGuard private keys over
 the network. It publishes only container state, interface state, aggregate
 peer count, handshake age, and aggregate traffic counters.
 
+`WIREGUARD_CONTAINER` and `WIREGUARD_INTERFACE` select what to report: `wg-easy`
+and `wg1`, or `wireguard` and `wg0` for the older `linuxserver/wireguard` server.
+Both containers use the host network and can see both interfaces, so set both
+values.
+
+## WireGuard admin page (wg-easy)
+
+`https://wg.lan` is where VPN devices are added, disabled, expired and deleted,
+and where their QR codes are shown. It runs on `192.168.100.99` from
+`~/docker/wg-easy`, behind the existing Caddy. Home Assistant only links to it and
+holds no VPN keys, QR codes or passwords.
+
+| | Older VPN | wg-easy |
+| --- | --- | --- |
+| Container | `wireguard` | `wg-easy` |
+| Interface | `wg0` | `wg1` |
+| Router port | UDP 51820 | UDP 51830 |
+| Device addresses | `10.13.13.0/24` | `10.13.14.0/24` |
+
+The `internal_only` import in the `wg.lan` site is what keeps the admin page
+private, because Caddy also serves a public site. Never remove it, and never
+forward 51821.
+
+### Set up
+
+wg-easy needs a 64-bit OS (`dpkg --print-architecture` prints `arm64` or `amd64`).
+
+1. Back up the Caddyfile and the old WireGuard folder.
+2. Copy `wg-easy/compose.yaml` and `wg-easy/seed.sh` to `~/docker/wg-easy`. Check
+   that `HOST` is the gateway of Caddy's network:
+   `docker network inspect docker_proxy`.
+3. Run `./seed.sh`, then `docker compose up -d`. The seed step stops wg-easy from
+   competing for the old VPN's port on its first start.
+4. Add `10.13.14.0/24` to `internal_only` in the Caddyfile, and add
+   `wg-easy/Caddyfile.snippet`. Write to the existing file rather than replacing it,
+   because Docker mounts that exact file. Run `caddy validate`, then `caddy reload`.
+5. In Pi-hole, add the local DNS record `wg.lan` → `192.168.100.99`.
+6. Open `https://wg.lan` straight away, because the first visitor creates the admin
+   account. Enter the public hostname and port `51830`, then turn on two-factor
+   sign-in.
+7. Forward UDP 51830 to `192.168.100.99` on the router.
+
+### Add or remove a device
+
+1. Create one client per device, named after its owner and device. Set an expiry
+   date for guests.
+2. Open its QR code and scan it with the WireGuard app.
+3. To cut a device off, disable or delete its client.
+
+A QR code contains the device's private key, so anyone with a copy can join the
+VPN. Scan it from the screen where possible. If an image leaks, delete the client
+and create a new one.
+
+**Children's devices:** Pi-hole applies their rules by VPN address. Before handing
+over a new QR code, add the client's `10.13.14.x` address to the `kids` or
+`kids-phone` group in Pi-hole. Otherwise the device is unfiltered by those rules.
+
+### Back up and roll back
+
+`~/docker/wg-easy/data` holds the admin account and every private key. Include it in
+host backups and never commit it.
+
+While the old `wireguard` container is still running, roll back with
+`docker compose down` in `~/docker/wg-easy`, restore the Caddyfile, and set the
+publisher back to `wireguard` and `wg0`.
+
 ## Deployment status check
 
 Use `infrastructure/tests/check-publisher-deployment-status.sh` on each target

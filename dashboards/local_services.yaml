@@ -72,6 +72,13 @@ views:
                 icon: mdi:upload-network
               - entity: sensor.wireguard_telemetry_status
                 name: Telemetry Updated
+          - type: button
+            name: Manage VPN and QR Codes
+            icon: mdi:qrcode
+            show_state: false
+            tap_action:
+              action: url
+              url_path: https://wg.lan
       - type: grid
         cards:
           - type: heading
