@@ -113,6 +113,42 @@ critical_dashboards:
         - climate.radiator_valve_1  # Keona Room: climate.keona_s_room_keona_bedroom_1
         - climate.radiator_valve_1_3  # Keona Room: climate.keona_s_room_keona_bedroom_2
 
+  chris:
+    dashboard_file: dashboards/chris.yaml
+    title: Chris
+    canonical_entities:
+      room:
+        - sensor.heating_chris_room_current_temperature
+        - sensor.heating_chris_room_effective_target
+        - binary_sensor.heating_chris_room_demand
+        - sensor.heating_chris_room_on_time_last_24_hours
+        - input_number.heating_target_chris_room
+        - input_number.heating_night_target_chris_room
+        - input_datetime.heating_wake_chris_room
+        - sensor.heating_chris_room_warm_up_start
+        - input_number.heating_max_target
+        - timer.heating_boost_chris_room
+        - script.heating_boost_room
+        - script.heating_cancel_room_boost
+
+  keona:
+    dashboard_file: dashboards/keona.yaml
+    title: Keona
+    canonical_entities:
+      room:
+        - sensor.heating_keona_room_current_temperature
+        - sensor.heating_keona_room_effective_target
+        - binary_sensor.heating_keona_room_demand
+        - sensor.heating_keona_room_on_time_last_24_hours
+        - input_number.heating_target_keona_room
+        - input_number.heating_night_target_keona_room
+        - input_datetime.heating_wake_keona_room
+        - sensor.heating_keona_room_warm_up_start
+        - input_number.heating_max_target
+        - timer.heating_boost_keona_room
+        - script.heating_boost_room
+        - script.heating_cancel_room_boost
+
   local_services:
     dashboard_file: dashboards/local_services.yaml
     title: Local Services
