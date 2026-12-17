@@ -1,6 +1,6 @@
 schema_version: 1
 inventory_name: known-good-entity-map
-last_reviewed: "2026-12-16"
+last_reviewed: "2026-12-17"
 source: version-controlled Home Assistant repo
 
 notes:
@@ -31,6 +31,26 @@ critical_dashboards:
         - sensor.heating_utility_room_current_temperature
         - sensor.heating_chris_room_current_temperature
         - sensor.heating_keona_room_current_temperature
+      heating_mode:
+        - sensor.heating_effective_mode
+      active_zones:
+        - sensor.heating_active_zones
+      room_targets_now:
+        - sensor.heating_living_room_effective_target
+        - sensor.heating_dining_room_effective_target
+        - sensor.heating_kitchen_effective_target
+        - sensor.heating_utility_room_effective_target
+        - sensor.heating_master_bedroom_effective_target
+        - sensor.heating_chris_room_effective_target
+        - sensor.heating_keona_room_effective_target
+      room_demand:
+        - binary_sensor.heating_living_room_demand
+        - binary_sensor.heating_dining_room_demand
+        - binary_sensor.heating_kitchen_demand
+        - binary_sensor.heating_utility_room_demand
+        - binary_sensor.heating_master_bedroom_demand
+        - binary_sensor.heating_chris_room_demand
+        - binary_sensor.heating_keona_room_demand
       room_day_targets:
         - input_number.heating_target_living_room
         - input_number.heating_target_dining_room

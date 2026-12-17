@@ -23,138 +23,27 @@ views:
       - type: grid
         cards:
           - type: heading
-            heading: Heating
+            heading: Heating Overview
           - type: thermostat
             entity: climate.hive_control
             name: Main Heating
           - type: tile
             entity: sensor.ground_floor_avg_temperature
-            name: Ground Floor Avg Temp
+            name: Ground Floor
           - type: tile
             entity: sensor.first_floor_avg_temperature
-            name: First Floor Avg Temp
+            name: First Floor
           - type: tile
             entity: sensor.second_floor_avg_temperature
-            name: Second Floor Avg Temp
-      - type: grid
-        cards:
-          - type: heading
-            heading: Room Temperatures
-            icon: mdi:home-thermometer
-          - type: heading
-            heading: Ground Floor
-            heading_style: subtitle
+            name: Second Floor
           - type: tile
-            entity: sensor.heating_living_room_current_temperature
-            name: Living Room
-            grid_options:
-              columns: 6
-              rows: 2
+            entity: sensor.heating_effective_mode
+            name: Heating Mode
           - type: tile
-            entity: input_number.heating_target_living_room
-            name: Day Target
+            entity: sensor.heating_active_zones
+            name: Rooms Asking For Heat
             grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
-          - type: tile
-            entity: sensor.heating_dining_room_current_temperature
-            name: Dining Room
-            grid_options:
-              columns: 6
-              rows: 2
-          - type: tile
-            entity: input_number.heating_target_dining_room
-            name: Day Target
-            grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
-          - type: tile
-            entity: sensor.heating_kitchen_current_temperature
-            name: Kitchen
-            grid_options:
-              columns: 6
-              rows: 2
-          - type: tile
-            entity: input_number.heating_target_kitchen
-            name: Day Target
-            grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
-          - type: tile
-            entity: sensor.heating_utility_room_current_temperature
-            name: Utility Room
-            grid_options:
-              columns: 6
-              rows: 2
-          - type: tile
-            entity: input_number.heating_target_utility_room
-            name: Day Target
-            grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
-          - type: heading
-            heading: First Floor
-            heading_style: subtitle
-          - type: tile
-            entity: sensor.first_floor_avg_temperature
-            name: Master Bedroom
-            grid_options:
-              columns: 6
-              rows: 2
-          - type: tile
-            entity: input_number.heating_target_master_bedroom
-            name: Day Target
-            grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
-          - type: heading
-            heading: Second Floor
-            heading_style: subtitle
-          - type: tile
-            entity: sensor.heating_chris_room_current_temperature
-            name: Chris Room
-            grid_options:
-              columns: 6
-              rows: 2
-          - type: tile
-            entity: input_number.heating_target_chris_room
-            name: Day Target
-            grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
-          - type: tile
-            entity: sensor.heating_keona_room_current_temperature
-            name: Keona Room
-            grid_options:
-              columns: 6
-              rows: 2
-          - type: tile
-            entity: input_number.heating_target_keona_room
-            name: Day Target
-            grid_options:
-              columns: 6
-              rows: 2
-            features:
-              - type: numeric-input
-                style: buttons
+              columns: full
       - type: grid
         cards:
           - type: heading
@@ -171,6 +60,181 @@ views:
             camera_view: live
             show_state: false
             show_name: true
+      # One column per room: seven side by side on a computer, two on a phone.
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Rooms Overview
+            icon: mdi:floor-plan
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Living Room
+                heading_style: subtitle
+                icon: mdi:sofa
+              - type: tile
+                entity: sensor.heating_living_room_current_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_living_room_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_living_room_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_living_room
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Dining Room
+                heading_style: subtitle
+                icon: mdi:food
+              - type: tile
+                entity: sensor.heating_dining_room_current_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_dining_room_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_dining_room_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_dining_room
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Kitchen
+                heading_style: subtitle
+                icon: mdi:silverware-fork-knife
+              - type: tile
+                entity: sensor.heating_kitchen_current_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_kitchen_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_kitchen_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_kitchen
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Utility Room
+                heading_style: subtitle
+                icon: mdi:washing-machine
+              - type: tile
+                entity: sensor.heating_utility_room_current_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_utility_room_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_utility_room_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_utility_room
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Master Bedroom
+                heading_style: subtitle
+                icon: mdi:bed-king
+              - type: tile
+                entity: sensor.first_floor_avg_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_master_bedroom_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_master_bedroom_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_master_bedroom
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Chris Room
+                heading_style: subtitle
+                icon: mdi:bed
+              - type: tile
+                entity: sensor.heating_chris_room_current_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_chris_room_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_chris_room_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_chris_room
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
+          - type: vertical-stack
+            grid_options:
+              columns: 5
+              rows: auto
+            cards:
+              - type: heading
+                heading: Keona Room
+                heading_style: subtitle
+                icon: mdi:bed
+              - type: tile
+                entity: sensor.heating_keona_room_current_temperature
+                name: Now
+              - type: tile
+                entity: sensor.heating_keona_room_effective_target
+                name: Target
+              - type: tile
+                entity: binary_sensor.heating_keona_room_demand
+                name: Heating
+              - type: tile
+                entity: input_number.heating_target_keona_room
+                name: Day Target
+                features:
+                  - type: numeric-input
+                    style: buttons
   - title: Heating Controls
     path: heating
     icon: mdi:radiator
