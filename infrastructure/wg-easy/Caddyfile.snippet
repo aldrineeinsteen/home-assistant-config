@@ -1,0 +1,10 @@
+# Add to the Caddyfile on 192.168.100.99, then validate and reload Caddy.
+#
+# internal_only is essential, because this Caddy also serves a public site.
+# It must also allow the new VPN subnet:
+#   @external not remote_ip 192.168.100.0/24 10.13.13.0/24 10.13.14.0/24
+wg.lan {
+    import internal_only
+    tls internal
+    reverse_proxy 172.19.0.1:51821
+}

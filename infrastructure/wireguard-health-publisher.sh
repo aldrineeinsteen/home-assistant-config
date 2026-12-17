@@ -7,6 +7,7 @@ set -euo pipefail
 : "${MQTT_PASSWORD_FILE:?Set MQTT_PASSWORD_FILE in the environment file}"
 
 WIREGUARD_CONTAINER="${WIREGUARD_CONTAINER:-wireguard}"
+WIREGUARD_INTERFACE="${WIREGUARD_INTERFACE:-}"
 MQTT_PORT="${MQTT_PORT:-1883}"
 MQTT_TOPIC="${MQTT_TOPIC:-home/infrastructure/wireguard/status}"
 
@@ -37,9 +38,14 @@ if docker inspect "${WIREGUARD_CONTAINER}" >/dev/null 2>&1; then
 fi
 
 if [[ "${container_running}" == "true" ]]; then
+  # Containers on the host network see every WireGuard interface on the host, so
+  # WIREGUARD_INTERFACE selects one. Without it, the first is used.
   interface="$(
     docker exec "${WIREGUARD_CONTAINER}" wg show interfaces 2>/dev/null \
-      | awk '{print $1}'
+      | awk -v wanted="${WIREGUARD_INTERFACE}" '
+          wanted == "" { print $1; exit }
+          { for (i = 1; i <= NF; i++) if ($i == wanted) { print $i; exit } }
+        '
   )"
 
   if [[ -n "${interface}" ]]; then
