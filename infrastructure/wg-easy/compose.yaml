@@ -1,0 +1,44 @@
+# wg-easy: WireGuard server with an admin page, for 192.168.100.99.
+# Lives in ~/docker/wg-easy on the host. First start needs seed.sh: see ../README.md
+#
+# No passwords or keys belong in this file: they live in ./data on the host.
+
+services:
+  wg-easy:
+    image: ghcr.io/wg-easy/wg-easy:15.5.0
+    container_name: wg-easy
+    # Host networking keeps each VPN device's own address visible to Pi-hole,
+    # which applies the children's rules by address, and to Caddy's internal_only.
+    network_mode: host
+    environment:
+      # Admin page: only on the gateway of Caddy's network (docker_proxy), so it
+      # is reached through Caddy and not on the LAN address.
+      HOST: 172.19.0.1
+      PORT: "51821"
+      TRUSTED_PROXIES: 172.19.0.0/16
+      # wg0 belongs to the older linuxserver/wireguard container.
+      WG_INTERFACE: wg1
+      DISABLE_IPV6: "true"
+      # First start only. The admin account, hostname and port are set in the browser.
+      INIT_ENABLED: "true"
+      INIT_DNS: 192.168.100.99
+      INIT_IPV4_CIDR: 10.13.14.0/24
+      INIT_IPV6_CIDR: fdcc:ad94:bacf:61a4::/112
+      INIT_ALLOWED_IPS: 0.0.0.0/0
+    # The image defaults to iptables-legacy. This host uses nftables and drops
+    # forwarded traffic by default, so rules must go in the same tables.
+    command:
+      - /usr/bin/dumb-init
+      - sh
+      - -c
+      - >-
+        ln -sf /usr/sbin/iptables-nft /usr/sbin/iptables &&
+        ln -sf /usr/sbin/ip6tables-nft /usr/sbin/ip6tables &&
+        exec node server/index.mjs
+    volumes:
+      - ./data:/etc/wireguard
+      - /lib/modules:/lib/modules:ro
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE

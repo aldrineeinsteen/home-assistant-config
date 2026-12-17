@@ -23,7 +23,14 @@ docker() {
   fi
 
   if [[ "$1" == "exec" && "$5" == "interfaces" ]]; then
-    printf 'wg0\n'
+    printf '%s\n' "${TEST_INTERFACES:-wg0}"
+    return 0
+  fi
+
+  if [[ "$1" == "exec" && "$5" == "wg1" && "$6" == "dump" ]]; then
+    printf '%s\n' \
+      $'private\tpublic\t51830\toff' \
+      $'peer-c\tpsk\tendpoint\t10.13.14.2/32\t1990\t7\t9\t25'
     return 0
   fi
 
@@ -81,5 +88,34 @@ jq -e '
   and .sent_bytes == 600
   and .updated_at == "2026-07-27T09:00:00+01:00"
 ' <<<"${payload}" >/dev/null
+
+# Two interfaces on the host: report only the selected one.
+payload="$(
+  TEST_INTERFACES='wg0 wg1' \
+  WIREGUARD_INTERFACE=wg1 \
+  MQTT_HOST=ha.lan \
+  MQTT_USERNAME=test \
+  MQTT_PASSWORD_FILE=/dev/null \
+    "${publisher}"
+)"
+
+jq -e '
+  .interface_state == "up"
+  and .peer_count == 1
+  and .latest_handshake_age == 10
+  and .received_bytes == 7
+' <<<"${payload}" >/dev/null
+
+# Selected interface missing: report it as down, not another interface.
+payload="$(
+  TEST_INTERFACES='wg0' \
+  WIREGUARD_INTERFACE=wg1 \
+  MQTT_HOST=ha.lan \
+  MQTT_USERNAME=test \
+  MQTT_PASSWORD_FILE=/dev/null \
+    "${publisher}"
+)"
+
+jq -e '.interface_state == "down" and .peer_count == 0' <<<"${payload}" >/dev/null
 
 printf 'WIREGUARD PUBLISHER TEST OK\n'
