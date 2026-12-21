@@ -218,6 +218,10 @@ views:
                 name: Run Publisher Deployment Checks
               - entity: script.infrastructure_refresh_publisher_telemetry
                 name: Refresh Publisher Telemetry
+              - entity: sensor.jellyfin_host_command_result
+                name: Jellyfin Host Last Result
+              - entity: sensor.network_services_host_command_result
+                name: Network Services Host Last Result
               - entity: input_boolean.infrastructure_auto_recover_publishers
                 name: Auto-Recover Telemetry
               - entity: automation.infrastructure_refresh_publishers_when_telemetry_missing

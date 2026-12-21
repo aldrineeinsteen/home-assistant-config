@@ -14,7 +14,6 @@ Options:
   --help                     Show this message.
 
 If no instance options are provided, defaults are used:
-  --docker-instance jellyfin
   --docker-instance pi_hole
   --check-wireguard
 EOF
@@ -57,7 +56,8 @@ check_file() {
 check_timer_state() {
   local unit="$1"
 
-  if ! systemctl list-unit-files "${unit}" >/dev/null 2>&1; then
+  # list-unit-files does not match template instances such as name@instance.timer.
+  if ! systemctl cat "${unit}" >/dev/null 2>&1; then
     report_fail "timer unit not installed: ${unit}"
     return
   fi
@@ -148,7 +148,7 @@ while (( $# > 0 )); do
 done
 
 if (( ${#docker_instances[@]} == 0 )) && (( ${#systemd_instances[@]} == 0 )) && [[ "${check_wireguard}" == "false" ]]; then
-  docker_instances=("jellyfin" "pi_hole")
+  docker_instances=("pi_hole")
   check_wireguard=true
 fi
 
