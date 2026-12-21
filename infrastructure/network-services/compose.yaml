@@ -1,0 +1,37 @@
+# Pi-hole and Caddy on 192.168.100.99, where this file is ~/docker/docker-compose.yml.
+# No passwords or keys belong here: they live in the mounted folders on the host.
+
+networks:
+  proxy:
+    driver: bridge
+
+services:
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - SYS_NICE
+      - SYS_TIME
+    environment:
+      TZ: Europe/London
+      DNSMASQ_LISTENING: all
+    volumes:
+      - ./pihole/etc-pihole:/etc/pihole
+      - ./pihole/etc-dnsmasq:/etc/dnsmasq.d
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:latest
+    container_name: caddy
+    networks:
+      - proxy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile_v5.txt:/etc/caddy/Caddyfile:ro
+      - ./caddy/data:/data
+      - ./caddy/config:/config
+    restart: unless-stopped

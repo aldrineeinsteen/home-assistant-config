@@ -248,3 +248,12 @@ __pycache__/
 # Local exports
 ha-config-export*.tar.gz
 *.tar.gz
+
+# Local SSH access notes for the Home Assistant host (never commit)
+.ssh_creds.md
+
+# Local credentials for host automation (never commit)
+credentials.local.yaml
+
+# Local-only documents: network map and feasibility studies (never commit)
+docs/
