@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# First start only. wg-easy opens its default port, 51820, before setup, and the
-# older VPN already uses that port. Create the database on an isolated network,
-# move it to the new port, then start normally with: docker compose up -d
+# First start only. wg-easy opens its default port, 51820, before setup. Create the
+# database on an isolated network and move it to the port that the router forwards,
+# then start normally with: docker compose up -d
 set -euo pipefail
 
 cd "$(dirname "$0")"
