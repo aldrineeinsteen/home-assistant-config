@@ -165,6 +165,9 @@ critical_dashboards:
         - sensor.omv_storage_health
       jellyfin_health:
         - sensor.jellyfin_health
+      host_command_results:
+        - sensor.jellyfin_host_command_result
+        - sensor.network_services_host_command_result
 
   energy:
     dashboard_file: dashboards/energy.yaml

@@ -16,7 +16,6 @@ services:
       HOST: 172.19.0.1
       PORT: "51821"
       TRUSTED_PROXIES: 172.19.0.0/16
-      # wg0 belongs to the older linuxserver/wireguard container.
       WG_INTERFACE: wg1
       DISABLE_IPV6: "true"
       # First start only. The admin account, hostname and port are set in the browser.
